@@ -82,7 +82,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Privacy")
                 } footer: {
-                    Text("Speech recognition is handled by Apple. The resulting text is sent to your selected AI provider only when you submit a request. Provider charges and data-retention rules depend on the provider and model you choose.")
+                    Text("Sky-Dive requests on-device speech recognition when supported; otherwise Apple may process microphone audio on its servers. The transcript is sent to your selected AI provider only when you submit a request. Provider charges and data-retention rules depend on the provider and model you choose.")
                 }
 
                 if let errorMessage {
