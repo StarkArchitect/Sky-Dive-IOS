@@ -19,12 +19,18 @@ This is **not** a jailbreak, remote-control utility, or a direct port of Freefal
 
 For screen sharing, use the iOS screenshot flow and attach only the image you choose. No screenshot is uploaded until you submit an AI request with it attached.
 
+## AI engines
+
+**On-device is the default.** On iOS 26 or later, Sky-Dive can use Apple's Foundation Models framework when Apple Intelligence is available and its model is ready on the device. Text and selected screenshots are processed on the iPhone, without an AI API key or cloud-model usage charge. Availability depends on device support, language/region, Apple Intelligence setup and model readiness. The app checks availability before making a request.
+
+**Cloud is optional.** You can switch to an OpenAI-compatible API such as OpenRouter in Settings. In that mode, only the prompt and any screenshot you choose to attach are sent to the provider when you submit. You need your own provider key, and charges/privacy terms depend on the provider and model.
+
 ## Requirements
 
-- iPhone running iOS 17.0 or later.
-- Xcode 15 or later to open/build locally (the GitHub Actions workflow builds the iOS app in the cloud).
-- An API key for an OpenAI-compatible endpoint. OpenRouter is the default. Provider/model pricing and free availability vary; check your provider before sending requests.
+- iPhone running iOS 17.0 or later for the app shell. On-device Foundation Models require iOS 26 or later and Apple Intelligence availability.
+- Xcode 26 or later to build the full project locally (the GitHub Actions workflow builds it in the cloud).
 - Microphone and Speech Recognition permissions for voice input.
+- A cloud API key only when you choose the Cloud API engine.
 
 ## Build with GitHub Actions
 
@@ -50,11 +56,11 @@ For a physical iPhone, select your development team in Xcode Signing & Capabilit
 
 ## First launch
 
-1. Open Settings in Sky-Dive.
-2. Enter your compatible API base URL (default: `https://openrouter.ai/api/v1`), model ID, and API key.
+1. Open Sky-Dive and leave **On-device** selected to use Apple Foundation Models when available. No cloud API key is needed for this mode.
+2. If Apple Intelligence is not available or its model is still preparing, open Settings and select **Cloud API**. Enter your compatible API base URL (default: `https://openrouter.ai/api/v1`), model ID and API key.
 3. Grant Speech Recognition and Microphone permissions when prompted.
 4. Start in **Guide** or **Preview** mode. Switch to **Act** only when you want to open a listed website, copy a result, or hand a task to one of your own Shortcuts.
-5. Attach a screenshot only when you want the model to inspect it.
+5. Attach a screenshot only when you want the selected model to inspect it. The app can capture its own window or lets you choose an image from Photos.
 
 ### Apple Shortcuts hand-off
 
@@ -64,7 +70,7 @@ Create a Shortcut in Apple's Shortcuts app with a clear name and the actions you
 
 - API keys are stored in the iOS Keychain, not in source code or plain app preferences.
 - The model receives the text you submit and, only when attached, the screenshot you selected.
-- Speech uses Apple's Speech framework. Sky-Dive requests on-device recognition when the chosen language supports it; otherwise Apple may process the audio on its servers. The transcript is sent to your configured AI provider only after you submit the request.
+- Speech uses Apple's Speech framework. Sky-Dive requests on-device recognition when the chosen language supports it; otherwise Apple may process the audio on its servers. The transcript is sent to the AI planner only after you submit the request. With on-device AI selected, that model request remains on your iPhone; with cloud selected, it goes to your configured provider.
 - Sky-Dive uses no analytics or telemetry.
 - Treat third-party model providers as recipients of the content you submit. Review their privacy and retention policies.
 
