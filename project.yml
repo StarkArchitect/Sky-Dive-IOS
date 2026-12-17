@@ -16,6 +16,10 @@ targets:
     platform: iOS
     sources:
       - path: SkyDiveIOS
+        excludes:
+          - PrivacyInfo.xcprivacy
+    resources:
+      - path: SkyDiveIOS/PrivacyInfo.xcprivacy
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.starkarchitect.skydive
