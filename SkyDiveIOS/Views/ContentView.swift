@@ -558,6 +558,7 @@ struct ContentView: View {
         alertMessage = nil
         plan = nil
         completedActions.removeAll()
+        handedOffActions.removeAll()
 
         Task {
             do {
