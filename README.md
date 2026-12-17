@@ -64,7 +64,7 @@ Create a Shortcut in Apple's Shortcuts app with a clear name and the actions you
 
 - API keys are stored in the iOS Keychain, not in source code or plain app preferences.
 - The model receives the text you submit and, only when attached, the screenshot you selected.
-- Speech is transcribed with Apple's Speech framework; the transcript is sent to the configured model only after you submit the request.
+- Speech uses Apple's Speech framework. Sky-Dive requests on-device recognition when the chosen language supports it; otherwise Apple may process the audio on its servers. The transcript is sent to your configured AI provider only after you submit the request.
 - Sky-Dive uses no analytics or telemetry.
 - Treat third-party model providers as recipients of the content you submit. Review their privacy and retention policies.
 
