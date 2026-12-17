@@ -33,6 +33,7 @@ struct ContentView: View {
     @State private var alertMessage: String?
     @State private var shortcutAwaitingApproval: AgentAction?
     @State private var completedActions = Set<String>()
+    @State private var handedOffActions = Set<String>()
 
     private var hasAPIKey: Bool { KeychainStore.readAPIKey() != nil }
 
@@ -438,6 +439,7 @@ struct ContentView: View {
                         action: action,
                         mode: mode,
                         isCompleted: completedActions.contains(action.id),
+                        isHandedOff: handedOffActions.contains(action.id),
                         onRun: { handle(action) }
                     )
                 }
@@ -613,13 +615,19 @@ struct ContentView: View {
             return
         }
 
-        switch openURL(url) {
-        case .handled, .systemAction:
-            completedActions.insert(action.id)
-        case .discarded:
-            alertMessage = "iOS did not open that destination."
-        @unknown default:
-            alertMessage = "iOS returned an unknown result while opening the destination."
+        openURL(url) { accepted in
+            Task { @MainActor in
+                guard accepted else {
+                    alertMessage = "iOS could not open that destination."
+                    return
+                }
+                if action.kind == "run_shortcut" {
+                    handedOffActions.insert(action.id)
+                    alertMessage = "Shortcuts opened. Review the Shortcut and tap Run there to finish the hand-off."
+                } else {
+                    completedActions.insert(action.id)
+                }
+            }
         }
     }
 }
@@ -628,6 +636,7 @@ private struct ActionCard: View {
     let action: AgentAction
     let mode: AgentMode
     let isCompleted: Bool
+    let isHandedOff: Bool
     let onRun: () -> Void
 
     private var issue: String? { ActionPolicy.issue(for: action) }
@@ -644,6 +653,7 @@ private struct ActionCard: View {
 
     private var buttonTitle: String {
         if isCompleted { return "Done" }
+        if isHandedOff { return "Opened Shortcuts" }
         if issue != nil { return "Blocked" }
         if mode != .act { return "Act mode required" }
         if action.kind == "run_shortcut" { return "Review & open Shortcuts" }
@@ -704,7 +714,7 @@ private struct ActionCard: View {
     }
 
     private var isEnabled: Bool {
-        issue == nil && mode == .act && !isCompleted
+        issue == nil && mode == .act && !isCompleted && !isHandedOff
     }
 }
 
