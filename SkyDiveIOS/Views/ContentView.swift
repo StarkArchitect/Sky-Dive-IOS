@@ -196,12 +196,12 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Circle()
-                    .fill(hasAPIKey ? providerIsReady ? SkyDivePalette.accent : Color.orange)
+                    .fill(providerIsReady ? SkyDivePalette.accent : Color.orange)
                     .frame(width: 7, height: 7)
                 Text(providerStatus)
                     .font(.system(size: 10, weight: .bold, design: .rounded))
                     .tracking(1.6)
-                    .foregroundStyle(hasAPIKey ? SkyDivePalette.accent : .orange)
+                    .foregroundStyle(providerIsReady ? SkyDivePalette.accent : .orange)
             }
 
             Text("Talk to your\niPhone.")
@@ -343,7 +343,9 @@ struct ContentView: View {
                     .foregroundStyle(SkyDivePalette.accent)
             }
 
-            Text(hasAPIKey ? "Try a request" : "Connect your AI provider")
+            Text(aiProviderMode == "on_device"
+                 ? (localModelIsAvailable ? "On-device AI is ready" : "Apple Intelligence is not ready yet")
+                 : (hasAPIKey ? "Try a request" : "Connect your AI provider"))
                 .font(.system(size: 19, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
 
@@ -448,7 +450,9 @@ struct ContentView: View {
             Image(systemName: "lock.shield")
                 .font(.system(size: 12))
                 .foregroundStyle(SkyDivePalette.accent)
-            Text("Private by design: API keys stay in Keychain. Only the text and optional screenshot you submit are sent to your chosen provider. Sky-Dive cannot tap or read other apps.")
+            Text(aiProviderMode == "on_device"
+                 ? "On-device AI keeps your request and attached screenshot on this iPhone. Speech may be processed by Apple when on-device recognition is unavailable. iOS does not let Sky-Dive tap or read other apps."
+                 : "Cloud AI sends only the text and optional screenshot you submit to your selected provider. Speech may be processed by Apple when on-device recognition is unavailable. Sky-Dive cannot tap or read other apps.")
                 .font(.system(size: 10))
                 .foregroundStyle(SkyDivePalette.muted)
                 .lineSpacing(3)
