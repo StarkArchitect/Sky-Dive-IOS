@@ -36,7 +36,7 @@ struct AgentAction: Codable, Identifiable, Equatable {
     var kind: String
     var title: String
     var value: String
-    var detail: String?
+    var detail: String? = nil
 
     var id: String { "\(kind)|\(title)|\(value)" }
 }
