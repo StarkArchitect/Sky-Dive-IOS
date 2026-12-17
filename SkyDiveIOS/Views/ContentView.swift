@@ -102,7 +102,7 @@ struct ContentView: View {
             Text("This hands the supplied text to a Shortcut you created. Review that Shortcut's actions in Apple's Shortcuts app; it may affect other apps or data.")
         }
         .onChange(of: voice.transcript) { _, transcript in
-            if voice.isListening {
+            if !transcript.isEmpty {
                 draft = transcript
             }
         }
