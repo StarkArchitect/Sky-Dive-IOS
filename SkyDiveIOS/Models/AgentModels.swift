@@ -129,6 +129,7 @@ enum PlannerResponseParser {
 enum PlannerError: LocalizedError {
     case missingConfiguration
     case invalidEndpoint
+    case onDeviceUnavailable
     case invalidResponse(String)
     case provider(String)
 
@@ -138,6 +139,8 @@ enum PlannerError: LocalizedError {
             return "Add your API key in Settings before asking the agent."
         case .invalidEndpoint:
             return "The API base URL is invalid. Check it in Settings."
+        case .onDeviceUnavailable:
+            return "Apple Intelligence is not ready on this device yet. Finish its setup or switch to a cloud provider in Settings."
         case .invalidResponse(let message):
             return message
         case .provider(let message):
