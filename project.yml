@@ -20,6 +20,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.starkarchitect.skydive
         PRODUCT_NAME: Sky-Dive
+        PRODUCT_MODULE_NAME: SkyDiveIOS
         GENERATE_INFOPLIST_FILE: YES
     info:
       properties:
@@ -32,9 +33,6 @@ targets:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-    scheme:
-      testTargets:
-        - SkyDiveIOSTests
   SkyDiveIOSTests:
     type: bundle.unit-test
     platform: iOS
@@ -46,3 +44,12 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.starkarchitect.skydive.tests
         GENERATE_INFOPLIST_FILE: YES
+schemes:
+  SkyDiveIOS:
+    build:
+      targets:
+        SkyDiveIOS: all
+    test:
+      config: Debug
+      targets:
+        - SkyDiveIOSTests
