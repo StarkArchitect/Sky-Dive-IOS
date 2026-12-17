@@ -44,9 +44,7 @@ final class VoiceInputManager: ObservableObject {
             let request = SFSpeechAudioBufferRecognitionRequest()
             request.shouldReportPartialResults = true
             request.taskHint = .dictation
-            if recognizer.supportsOnDeviceRecognition {
-                request.requiresOnDeviceRecognition = false
-            }
+            request.requiresOnDeviceRecognition = recognizer.supportsOnDeviceRecognition
             recognitionRequest = request
 
             let input = audioEngine.inputNode
@@ -77,17 +75,21 @@ final class VoiceInputManager: ObservableObject {
     }
 
     func stopListening() {
-        stopAudio()
+        stopAudio(finishing: true)
     }
 
-    private func stopAudio() {
+    private func stopAudio(finishing: Bool = false) {
         if audioEngine.isRunning {
             audioEngine.stop()
         }
         audioEngine.inputNode.removeTap(onBus: 0)
         recognitionRequest?.endAudio()
         recognitionRequest = nil
-        recognitionTask?.cancel()
+        if finishing {
+            recognitionTask?.finish()
+        } else {
+            recognitionTask?.cancel()
+        }
         recognitionTask = nil
         isListening = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
