@@ -1,8 +1,0 @@
-.DS_Store
-.build/
-DerivedData/
-build/
-*.xcuserstate
-xcuserdata/
-*.xcworkspace/
-*.xcodeproj/project.xcworkspace/
