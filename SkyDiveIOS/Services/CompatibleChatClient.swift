@@ -87,7 +87,7 @@ struct CompatibleChatClient {
             throw PlannerError.provider("The AI provider returned an invalid network response.")
         }
         guard (200..<300).contains(http.statusCode) else {
-            let providerMessage = Self.providerMessage(from: data)
+            let providerMessage = Self.providerMessage(from: data).replacingOccurrences(of: apiKey, with: "[redacted]")
             throw PlannerError.provider("AI provider error (HTTP \(http.statusCode)): \(providerMessage)")
         }
 
