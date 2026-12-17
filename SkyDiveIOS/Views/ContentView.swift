@@ -1,6 +1,9 @@
 import PhotosUI
 import SwiftUI
 import UIKit
+#if canImport(FoundationModels)
+import FoundationModels
+#endif
 
 private enum SkyDivePalette {
     static let background = Color(red: 0.035, green: 0.055, blue: 0.095)
@@ -18,6 +21,7 @@ struct ContentView: View {
 
     @AppStorage("providerBaseURL") private var apiBaseURL = "https://openrouter.ai/api/v1"
     @AppStorage("providerModel") private var model = "openrouter/auto"
+    @AppStorage("aiProviderMode") private var aiProviderMode = "on_device"
 
     @State private var draft = ""
     @State private var selectedPhoto: PhotosPickerItem?
@@ -31,6 +35,26 @@ struct ContentView: View {
     @State private var completedActions = Set<String>()
 
     private var hasAPIKey: Bool { KeychainStore.readAPIKey() != nil }
+
+    private var localModelIsAvailable: Bool {
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, *) {
+            return OnDevicePlanner.isAvailable
+        }
+        #endif
+        return false
+    }
+
+    private var providerIsReady: Bool {
+        aiProviderMode == "on_device" ? localModelIsAvailable : hasAPIKey
+    }
+
+    private var providerStatus: String {
+        if aiProviderMode == "on_device" {
+            return localModelIsAvailable ? "ON-DEVICE APPLE INTELLIGENCE READY" : "ON-DEVICE MODEL NOT READY"
+        }
+        return hasAPIKey ? "CLOUD AI CONNECTION READY" : "SET UP YOUR CLOUD AI KEY"
+    }
 
     var body: some View {
         ZStack {
@@ -172,9 +196,9 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Circle()
-                    .fill(hasAPIKey ? SkyDivePalette.accent : Color.orange)
+                    .fill(hasAPIKey ? providerIsReady ? SkyDivePalette.accent : Color.orange)
                     .frame(width: 7, height: 7)
-                Text(hasAPIKey ? "AI CONNECTION READY" : "SET UP YOUR AI CONNECTION")
+                Text(providerStatus)
                     .font(.system(size: 10, weight: .bold, design: .rounded))
                     .tracking(1.6)
                     .foregroundStyle(hasAPIKey ? SkyDivePalette.accent : .orange)
@@ -323,14 +347,18 @@ struct ContentView: View {
                 .font(.system(size: 19, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
 
-            Text(hasAPIKey
-                 ? "For example: “Find the official website for Apple support and open it.”"
-                 : "Add an OpenRouter or other OpenAI-compatible API key in Settings. Your key is stored in the iOS Keychain.")
+            Text(aiProviderMode == "on_device"
+                 ? (localModelIsAvailable
+                    ? "Runs with Apple's built-in model. Text and attached screenshots stay on your iPhone. Try: “Explain what is visible in this screenshot.”"
+                    : "The on-device model may still be downloading or Apple Intelligence may need setup. You can switch to a cloud provider in Settings.")
+                 : (hasAPIKey
+                    ? "For example: “Find the official website for Apple support and open it.”"
+                    : "Add an OpenRouter or other OpenAI-compatible API key in Settings. Your key is stored in the iOS Keychain."))
                 .font(.system(size: 13))
                 .foregroundStyle(SkyDivePalette.muted)
                 .lineSpacing(4)
 
-            if !hasAPIKey {
+            if !providerIsReady {
                 Button {
                     isSettingsPresented = true
                 } label: {
@@ -514,7 +542,7 @@ struct ContentView: View {
     private func submitRequest() {
         let requestText = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !requestText.isEmpty else { return }
-        guard let key = KeychainStore.readAPIKey() else {
+        if aiProviderMode == "cloud" && KeychainStore.readAPIKey() == nil {
             alertMessage = "Add your API key in Settings first."
             isSettingsPresented = true
             return
@@ -527,13 +555,32 @@ struct ContentView: View {
 
         Task {
             do {
-                let result = try await CompatibleChatClient().createPlan(
-                    requestText: requestText,
-                    imageJPEG: screenshotJPEG,
-                    apiBaseURL: apiBaseURL,
-                    model: model,
-                    apiKey: key
-                )
+                let result: AgentPlan
+                if aiProviderMode == "on_device" {
+                    #if canImport(FoundationModels)
+                    if #available(iOS 26.0, *) {
+                        result = try await OnDevicePlanner().createPlan(
+                            requestText: requestText,
+                            imageJPEG: screenshotJPEG
+                        )
+                    } else {
+                        throw PlannerError.onDeviceUnavailable
+                    }
+                    #else
+                    throw PlannerError.onDeviceUnavailable
+                    #endif
+                } else {
+                    guard let key = KeychainStore.readAPIKey() else {
+                        throw PlannerError.missingConfiguration
+                    }
+                    result = try await CompatibleChatClient().createPlan(
+                        requestText: requestText,
+                        imageJPEG: screenshotJPEG,
+                        apiBaseURL: apiBaseURL,
+                        model: model,
+                        apiKey: key
+                    )
+                }
                 plan = result
                 draft = ""
             } catch {
