@@ -28,10 +28,6 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
       '</div>' +
     '</div>' +
     '<div class="sky-toast" role="status" aria-live="polite"></div>';
-  const cssLink = document.createElement('link');
-  cssLink.rel = 'stylesheet';
-  cssLink.href = './sky-controls.css';
-  document.head.append(cssLink);
   document.body.append(root);
 
   const toast = root.querySelector('.sky-toast');
@@ -199,7 +195,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
       button.classList.add('active');
       try { button.setPointerCapture(event.pointerId); } catch { /* Optional capture. */ }
       state.enabled = true;
-      if (action === 'cast') state.cast = true;
+      if (action === 'cast') { buttonCasting = true; state.cast = true; }
       if (action === 'jump') state.jumpPressed = true;
       if (action === 'dash') state.dashPressed = true;
       if (action === 'prev') state.spell--;
@@ -209,7 +205,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
     };
     const up = () => {
       button.classList.remove('active');
-      if (action === 'cast') state.cast = false;
+      if (action === 'cast') { buttonCasting = false; state.cast = pinch; }
     };
     button.addEventListener('pointerdown', down);
     button.addEventListener('pointerup', up);
@@ -243,6 +239,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
   const video = root.querySelector('.sky-camera video');
   const cameraStatus = root.querySelector('.sky-camera small');
   let stream = null, tracker = null, stopped = true, raf = 0, lastDetect = 0;
+  let buttonCasting = false;
   let previousPalm = null, pinch = false;
   let lastOpen = false, lastFist = false, lastPeace = false, lastThumb = false;
   const fingersUp = landmarks =>
@@ -260,7 +257,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
     tracker = null;
     previousPalm = null;
     pinch = false;
-    state.cast = false;
+    state.cast = buttonCasting;
     cameraButton.textContent = 'ENABLE HAND CAMERA';
     cameraStatus.textContent = 'Camera off · hand tracking runs locally in this browser';
   };
@@ -283,7 +280,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
           landmarks[4].y - landmarks[8].y
         );
         pinch = pinch ? pinchDistance < 0.085 : pinchDistance < 0.055;
-        state.cast = pinch;
+        state.cast = pinch || buttonCasting;
         const up = fingersUp(landmarks);
         const count = up.filter(Boolean).length;
         const open = count === 4;
@@ -306,7 +303,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
       } else {
         previousPalm = null;
         pinch = false;
-        state.cast = false;
+        state.cast = buttonCasting;
         lastOpen = lastFist = lastPeace = lastThumb = false;
         cameraStatus.textContent = 'Show one hand in the camera view';
       }
@@ -367,6 +364,8 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
     state.enabled = true;
     document.getElementById('hint')?.classList.add('off');
   }
+  const stopCameraWhenHidden = () => { if (document.hidden && stream) stopCamera(); };
+  document.addEventListener('visibilitychange', stopCameraWhenHidden);
   addEventListener('pagehide', stopCamera, { once: true });
 
   return {
@@ -377,7 +376,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
       clearTimeout(toastTimer);
       observer.disconnect();
       document.removeEventListener('fullscreenchange', syncFullscreen);
-      cssLink.remove();
+      document.removeEventListener('visibilitychange', stopCameraWhenHidden);
       root.remove();
     },
   };
