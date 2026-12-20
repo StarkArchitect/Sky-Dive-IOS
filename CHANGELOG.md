@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.2 — Mobile sprint
+
+- Added a dedicated hold-to-sprint touch control beside Forward.
+- Connected touch sprint to the existing movement-speed system; releasing the button returns to normal speed.
+- Sprint works while steering with the virtual joystick and holding Forward.
+- Movement inputs are cleared safely when the app loses focus, is backgrounded, or is paused.
+
+
 ## 1.1.1 — Mobile movement controls
 
 - Restored the visible on-screen movement joystick by aligning its HTML class with the stylesheet.

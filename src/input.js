@@ -16,7 +16,7 @@ export class Input {
     this.override = null; // scripted input for captures
     this.lockable = true;
     this.web = {
-      enabled:false, moveActive:false, moveX:0, moveY:0,
+      enabled:false, moveActive:false, moveX:0, moveY:0, sprintHeld:false,
       lookX:0, lookY:0, cast:null, jumpPressed:false,
       dashPressed:false, spell:0, reset:false, resetHold:0,
       viewPressed:false,
@@ -72,6 +72,7 @@ export class Input {
     const w=this.web;
     if(w.enabled){
       if(w.moveActive){s.move={x:w.moveX,y:w.moveY};s.walk=false;}
+      if(w.sprintHeld)s.sprint=true;
       s.look.x+=w.lookX;s.look.y+=w.lookY;
       if(w.cast!==null)s.cast=w.cast;
       if(w.jumpPressed){s.jump=true;s.jumpHeld=true;}
@@ -80,7 +81,7 @@ export class Input {
       if(w.reset)s.reset=true;
       s.resetHold=w.resetHold||0;
       if(w.viewPressed)s.view=true;
-      if(w.moveActive||w.cast!==null||w.jumpPressed||w.dashPressed||w.spell||w.reset||w.viewPressed)s.device='touch';
+      if(w.moveActive||w.sprintHeld||w.cast!==null||w.jumpPressed||w.dashPressed||w.spell||w.reset||w.viewPressed)s.device='touch';
       w.lookX=w.lookY=0;
       w.jumpPressed=w.dashPressed=w.reset=w.viewPressed=false;
       w.spell=0;
