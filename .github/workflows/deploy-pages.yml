@@ -29,6 +29,16 @@ jobs:
       - run: node --check src/input.js
       - run: node tools/test-touch-sprint.mjs
       - run: npm run build
+      - name: Verify release-specific PWA cache
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const version = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+          const sw = fs.readFileSync('dist/sw.js', 'utf8');
+          if (!sw.includes(`const CACHE_NAME = CACHE_PREFIX + 'v${version}';`)) throw new Error('Service-worker cache version does not match package.json');
+          if (sw.includes('__APP_VERSION__')) throw new Error('Unreplaced service-worker version placeholder');
+          console.log('PWA cache version verified:', version);
+          NODE
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
