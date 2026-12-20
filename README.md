@@ -29,7 +29,7 @@ Camera access requires HTTPS or localhost. The hand-tracking runtime and model a
 
 - **iPhone/iPad:** open the game in Safari, tap Share, then choose **Add to Home Screen**.
 - **Android/desktop:** use the browser's **Install app** prompt or **Add to Home Screen** option when offered.
-- After the first online launch, the service worker caches the app shell and same-origin assets as they are requested. Offline play is limited to assets already cached on that device.
+- After the first successful online launch, the service worker pre-caches the complete production build (including game artwork, sound and bundled scripts) on that device. Once the cache is ready, the sandbox can be reopened offline. The optional hand-camera model/runtime still needs an internet connection.
 
 ## Assets and licence
 
