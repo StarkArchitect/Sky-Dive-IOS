@@ -1,0 +1,29 @@
+name: Verify Sky Dive Web
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "build.mjs"
+      - "vite.config.mjs"
+      - ".github/workflows/verify.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --check src/web-controls.js
+      - run: node --check src/main.js
+      - run: node --check public/sw.js
+      - run: npm run build
