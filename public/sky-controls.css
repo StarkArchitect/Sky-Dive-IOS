@@ -264,3 +264,51 @@
 @media (prefers-reduced-motion:reduce) {
   #sky-web-controls,.sky-touch,.sky-toast { transition: none; }
 }
+
+
+/* A compact hold-to-sprint companion to the forward button. */
+.sky-move-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+.sky-sprint {
+  box-sizing: border-box;
+  width: clamp(56px,12vw,72px);
+  min-height: 62px;
+  padding: 7px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 15px !important;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-color: rgba(240,190,112,.72) !important;
+  background: linear-gradient(180deg,rgba(91,59,44,.96),rgba(32,18,35,.98)) !important;
+}
+.sky-sprint .bolt {
+  color: #ffd58a;
+  font: 800 22px/1 system-ui,sans-serif;
+  text-shadow: 0 0 12px rgba(255,190,90,.38);
+}
+.sky-sprint small {
+  color: #f6e5c5;
+  font: 700 8px/1 system-ui,sans-serif;
+  letter-spacing: .08em;
+}
+.sky-sprint.active {
+  background: linear-gradient(180deg,#bd7737,#63344a) !important;
+  border-color: #fff0c8 !important;
+  box-shadow: 0 0 18px rgba(255,187,95,.35), inset 0 0 0 1px rgba(255,239,200,.24);
+}
+@media (max-width:560px) {
+  .sky-move-buttons { gap: 5px; }
+  .sky-sprint { width: 52px; min-height: 58px; padding: 6px 3px; }
+  .sky-sprint .bolt { font-size: 19px; }
+  .sky-sprint small { font-size: 7px; letter-spacing: .04em; }
+}
