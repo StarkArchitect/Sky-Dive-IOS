@@ -9,6 +9,14 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(here, 'dist');
 execSync(`node "${path.join(here, 'node_modules/vite/bin/vite.js')}" build --config vite.config.mjs`, { cwd: here, stdio: 'inherit' });
 
+// Keep every visible version label in sync with package.json at build time.
+const appVersion = JSON.parse(fs.readFileSync(path.join(here, 'package.json'), 'utf8')).version;
+const builtIndex = path.join(dist, 'index.html');
+let builtHtml = fs.readFileSync(builtIndex, 'utf8');
+if (!builtHtml.includes('__APP_VERSION__')) throw new Error('App version placeholder missing from index.html');
+builtHtml = builtHtml.replaceAll('__APP_VERSION__', appVersion);
+fs.writeFileSync(builtIndex, builtHtml);
+
 const put = (from, to) => fs.cpSync(path.join(here, from), path.join(dist, to), { recursive: true });
 put('LICENSE', 'LICENSE.txt');
 // which recordings are there for the page to ask for (none, in a copy of this repo: see MISSING_ASSETS.md)

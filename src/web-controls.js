@@ -1,11 +1,12 @@
 export function createWebControls({ input, canvas, renderer, onPause = () => {} }) {
   const state = input.web;
   const touch = Boolean(navigator.maxTouchPoints || matchMedia('(pointer: coarse)').matches);
+  const appVersion = document.documentElement.dataset.appVersion || 'dev';
   const root = document.createElement('section');
   root.id = 'sky-web-controls';
   root.innerHTML =
     '<div class="sky-toolbar">' +
-      '<span class="sky-version">SKY DIVE <b>v1.1.0</b></span>' +
+      '<span class="sky-version">SKY DIVE <b>v' + appVersion + '</b></span>' +
       '<div class="sky-toolbar-actions">' +
         '<button data-ui="pause" type="button">PAUSE</button>' +
         '<button data-ui="quality" type="button">QUALITY: AUTO</button>' +
