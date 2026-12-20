@@ -39,7 +39,8 @@ jobs:
             [input.includes('sprintHeld:false') && input.includes('if(w.sprintHeld)s.sprint=true;'), 'Touch sprint is not connected to player movement'],
             [input.includes('if(w.moveActive)') && input.includes('y:w.moveY'), 'Touch movement is not connected to game input'],
           ]) if (!ok) throw new Error(message);
-          console.log('Mobile joystick and forward hold controls are wired.');
+          if (!ui.includes('releaseTouchMovement') || !ui.includes('state.sprintHeld = false')) throw new Error('Touch movement and sprint do not have safe release handling');
+          console.log('Mobile joystick, forward hold, and sprint controls are wired.');
           NODE
       - run: node --check src/main.js
       - run: node --check public/sw.js
