@@ -25,7 +25,7 @@ assert.equal(
   'normal frame pacing should leave render resolution unchanged',
 );
 assert.equal(
-  nextAdaptiveScale({ scale: 0.9, min: 0.6, max: 1.3, averageMs: 13.5, slowMs: 0, fastMs: 5300 }),
+  nextAdaptiveScale({ scale: 0.9, min: 0.6, max: 1.3, averageMs: 16.7, slowMs: 0, fastMs: 5300 }),
   0.94,
   'a long stable period should gradually restore render resolution',
 );
