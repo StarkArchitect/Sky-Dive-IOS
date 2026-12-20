@@ -26,6 +26,8 @@ jobs:
       - run: node --check src/web-controls.js
       - run: node --check src/input.js
       - run: node --check src/elemental-combos.js
+      - run: node --check src/quality.js
+      - run: node tools/test-quality-manager.mjs
       - run: node tools/test-elemental-combos.mjs
       - run: node tools/test-touch-sprint.mjs
       - name: Verify mobile movement controls
@@ -35,10 +37,16 @@ jobs:
           const ui = fs.readFileSync('src/web-controls.js', 'utf8');
           const css = fs.readFileSync('public/sky-controls.css', 'utf8');
           const input = fs.readFileSync('src/input.js', 'utf8');
+          const quality = fs.readFileSync('src/web-controls.js', 'utf8');
+          const main = fs.readFileSync('src/main.js', 'utf8');
+          const manager = fs.readFileSync('src/quality.js', 'utf8');
           for (const [ok, message] of [
             [ui.includes('class="sky-stick"') && css.includes('.sky-stick'), 'Movement joystick markup/styles do not match'],
             [ui.includes('data-move="forward"') && ui.includes('const updateMovement'), 'Dedicated forward control is missing'],
             [ui.includes('data-move="sprint"') && ui.includes('const pressSprint') && ui.includes('state.sprintHeld = true'), 'Dedicated hold-to-sprint control is missing'],
+            [quality.includes('data-quality-mode="auto"') && quality.includes('data-quality-mode="performance"') && quality.includes('data-quality-scale'), 'Graphics quality panel or presets are missing'],
+            [main.includes('quality.sample(frameMs, fx.count)') && main.includes('quality.onChange'), 'Adaptive quality is not connected to the render loop and particle budget'],
+            [manager.includes('nextAdaptiveScale') && manager.includes('setPixelRatio'), 'Adaptive render scale is missing'],
             [input.includes('sprintHeld:false') && input.includes('if(w.sprintHeld)s.sprint=true;'), 'Touch sprint is not connected to player movement'],
             [input.includes('if(w.moveActive)') && input.includes('y:w.moveY'), 'Touch movement is not connected to game input'],
           ]) if (!ok) throw new Error(message);
