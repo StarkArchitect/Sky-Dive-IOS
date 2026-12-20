@@ -142,7 +142,8 @@ if (staff) {
   staff.tip = (eye, out) => (third && me ? me.held.heart(out) : tip0(eye, out));
 }
 const input = new Input(renderer.domElement, { pads: !capture && !testing && !q.has('nopad') });
-const webControls = createWebControls({ input, canvas: renderer.domElement });
+let toggleWebPause = () => {};
+const webControls = createWebControls({ input, canvas: renderer.domElement, renderer, onPause: () => toggleWebPause() });
 const post = createPage(renderer);
 // magic: what is seen of it in the air, the fire that spreads by itself, and the spells
 const fx = createFx(air);
@@ -470,10 +471,13 @@ if (!capture) {
   const setPaused = (v) => {
     if (!begun || testing || v === paused || (v && net?.playing)) return;
     paused = v;
+    webControls.setPaused(v);
     if (menu) { menuUp = v; sound?.dull(v); if (v) page('pause'); else shut(); } else pauseEl.hidden = !v;
     if (v) { spells?.release(); padCast = false; }
     run();
   };
+  toggleWebPause = () => setPaused(!paused);
+  webControls.setPaused(paused);
   // The title: the meadow alive behind the menu, the two wizards standing in the ring, the eye going slowly by.
   // (Where the game is a duel; the sandbox keeps its plain cover for now.)
   const titleOn = Boolean(duel) && !testing, online = Boolean(net?.available);
