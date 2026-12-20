@@ -23,7 +23,10 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
     '<div class="sky-touch" aria-label="Touch game controls">' +
       '<div class="sky-movement">' +
         '<div class="sky-stick" aria-label="Movement joystick"><div class="stick-ring"><div class="stick-knob"></div></div><small>MOVE</small></div>' +
-        '<button class="sky-forward" data-move="forward" type="button" aria-label="Hold to move forward"><span class="arrow" aria-hidden="true">▲</span><small>FORWARD</small></button>' +
+        '<div class="sky-move-buttons">' +
+          '<button class="sky-forward" data-move="forward" type="button" aria-label="Hold to move forward"><span class="arrow" aria-hidden="true">▲</span><small>FORWARD</small></button>' +
+          '<button class="sky-sprint" data-move="sprint" type="button" aria-label="Hold to sprint"><span class="bolt" aria-hidden="true">⚡</span><small>SPRINT</small></button>' +
+        '</div>' +
       '</div>' +
       '<div class="actions">' +
         '<div><button data-a="prev" type="button">− SPELL</button><button data-a="next" type="button">+ SPELL</button><button data-a="reset" type="button">RESTORE</button></div>' +
@@ -81,6 +84,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
   pauseButton.addEventListener('click', () => onPause());
   const setPaused = value => {
     isPaused = Boolean(value);
+    if (isPaused) releaseTouchMovement();
     pauseButton.textContent = isPaused ? 'RESUME' : 'PAUSE';
     pauseButton.setAttribute('aria-label', isPaused ? 'Resume game' : 'Pause game');
   };
@@ -159,8 +163,10 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
   const ring = root.querySelector('.stick-ring');
   const knob = root.querySelector('.stick-knob');
   const forwardButton = root.querySelector('[data-move="forward"]');
+  const sprintButton = root.querySelector('[data-move="sprint"]');
   let stickId = null, stickActive = false, stickX = 0, stickY = 0;
-  let forwardPointer = null, forwardHeld = false;
+  let forwardPointer = null, forwardHeld = false, sprintPointer = null;
+  let releaseTouchMovement = () => {};
   // Combine the analog stick and the dedicated forward hold button. This also lets players steer
   // with the stick while keeping forward pressed with another finger.
   const updateMovement = () => {
@@ -226,6 +232,49 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
   forwardButton.addEventListener('pointerup', releaseForward);
   forwardButton.addEventListener('pointercancel', releaseForward);
   forwardButton.addEventListener('lostpointercapture', releaseForward);
+
+  // Sprint is a true hold, not a toggle: letting go always returns to the normal movement speed.
+  const pressSprint = event => {
+    event.preventDefault();
+    if (sprintPointer !== null) return;
+    sprintPointer = event.pointerId;
+    state.sprintHeld = true;
+    state.enabled = true;
+    sprintButton.classList.add('active');
+    sprintButton.setAttribute('aria-pressed', 'true');
+    try { sprintButton.setPointerCapture(event.pointerId); } catch { /* Optional capture. */ }
+  };
+  const releaseSprint = event => {
+    if (sprintPointer !== null && event?.pointerId !== undefined && event.pointerId !== sprintPointer) return;
+    sprintPointer = null;
+    state.sprintHeld = false;
+    sprintButton.classList.remove('active');
+    sprintButton.setAttribute('aria-pressed', 'false');
+  };
+  sprintButton.addEventListener('pointerdown', pressSprint);
+  sprintButton.addEventListener('pointerup', releaseSprint);
+  sprintButton.addEventListener('pointercancel', releaseSprint);
+  sprintButton.addEventListener('lostpointercapture', releaseSprint);
+
+  // Never leave movement or sprint held after an interruption, app switch, or pause.
+  releaseTouchMovement = () => {
+    stickId = null;
+    stickActive = false;
+    stickX = stickY = 0;
+    knob.style.transform = '';
+    forwardPointer = null;
+    forwardHeld = false;
+    forwardButton.classList.remove('active');
+    sprintPointer = null;
+    state.sprintHeld = false;
+    sprintButton.classList.remove('active');
+    sprintButton.setAttribute('aria-pressed', 'false');
+    updateMovement();
+  };
+  const releaseOnHidden = () => { if (document.hidden) releaseTouchMovement(); };
+  addEventListener('blur', releaseTouchMovement);
+  document.addEventListener('visibilitychange', releaseOnHidden);
+  addEventListener('pagehide', releaseTouchMovement);
 
   root.querySelectorAll('[data-a]').forEach(button => {
     const action = button.dataset.a;
@@ -416,6 +465,9 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
       observer.disconnect();
       document.removeEventListener('fullscreenchange', syncFullscreen);
       document.removeEventListener('visibilitychange', stopCameraWhenHidden);
+      document.removeEventListener('visibilitychange', releaseOnHidden);
+      removeEventListener('blur', releaseTouchMovement);
+      removeEventListener('pagehide', releaseTouchMovement);
       root.remove();
     },
   };
