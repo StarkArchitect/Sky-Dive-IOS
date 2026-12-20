@@ -1,6 +1,8 @@
 const CACHE_PREFIX = 'sky-dive-web-';
 const CACHE_NAME = CACHE_PREFIX + 'v1.1.0';
 const SCOPE = new URL(self.registration.scope);
+// Filled by build.mjs with every file emitted into dist/ (except this worker itself).
+const PRECACHE_ASSETS = [];
 const CORE = [
   SCOPE.href,
   new URL('index.html', SCOPE).href,
@@ -11,7 +13,8 @@ const CORE = [
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(CORE);
+    const precache = [...new Set([...CORE, ...PRECACHE_ASSETS.map(path => new URL(path, SCOPE).href)])];
+    await cache.addAll(precache);
     await self.skipWaiting();
   })());
 });
