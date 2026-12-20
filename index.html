@@ -2,7 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#150f29" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./sky-controls.css" />
     <title>Small Magic</title>
     <link rel="icon" href="data:," />
     <link rel="preload" as="image" href="ui/loading.webp">
@@ -195,5 +203,12 @@
     <div id="cut-tip" hidden>Drag to cut</div>
     <div id="hint">WASD move &middot; Shift dashes, hold to sprint &middot; Space jump &middot; Left button casts, hold for more<br>1 to 9 or the wheel changes spell &middot; V changes the view &middot; P pauses &middot; H hides this</div>
     <script type="module" src="/src/main.js"></script>
+    <script>
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        });
+      }
+    </script>
   </body>
 </html>
