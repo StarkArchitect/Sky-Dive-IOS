@@ -49,3 +49,14 @@ jobs:
       - name: Verify generated offline precache
         run: |
           node --input-type=module -e "import fs from 'node:fs'; const sw=fs.readFileSync('dist/sw.js','utf8'); const match=sw.match(/const PRECACHE_ASSETS = (\[[\s\S]*?\]);/); if(!match) throw new Error('Precache list was not generated'); const list=JSON.parse(match[1]); if(list.length < 10) throw new Error('Production precache is unexpectedly small: '+list.length); console.log('Precached production files:',list.length);"
+
+      - name: Verify service-worker cache version
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const version = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+          const sw = fs.readFileSync('dist/sw.js', 'utf8');
+          if (!sw.includes(`const CACHE_NAME = CACHE_PREFIX + 'v${version}';`)) throw new Error('Service-worker cache version does not match package.json');
+          if (sw.includes('__APP_VERSION__')) throw new Error('Unreplaced service-worker version placeholder');
+          console.log('Service-worker cache version:', version);
+          NODE

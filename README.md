@@ -1,8 +1,12 @@
 # Sky Dive Web — Small Magic sandbox
 
-**Current web release: v1.1.2** — build-checked before release
+**Current web release: v1.1.3** — build-checked before release
 
 Responsive browser port based on the MIT-licensed Small Magic v2.2.1 source. Target platforms: iOS, Android, Windows, macOS and desktop browsers with WebGL 2 support.
+
+## v1.1.3 update
+
+- Versioned the service-worker cache from `package.json` during every production build, so installed PWA copies install fresh assets and retire the previous cache.
 
 ## v1.1.2 update
 

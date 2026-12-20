@@ -17,6 +17,14 @@ if (!builtHtml.includes('__APP_VERSION__')) throw new Error('App version placeho
 builtHtml = builtHtml.replaceAll('__APP_VERSION__', appVersion);
 fs.writeFileSync(builtIndex, builtHtml);
 
+// Give each release its own cache name. This changes the worker bytes, installs the new
+// precache for PWA users, and lets the activate handler retire the previous release cache.
+const builtWorker = path.join(dist, 'sw.js');
+let builtWorkerSource = fs.readFileSync(builtWorker, 'utf8');
+if (!builtWorkerSource.includes('__APP_VERSION__')) throw new Error('Service-worker version placeholder missing');
+builtWorkerSource = builtWorkerSource.replaceAll('__APP_VERSION__', appVersion);
+fs.writeFileSync(builtWorker, builtWorkerSource);
+
 const put = (from, to) => fs.cpSync(path.join(here, from), path.join(dist, to), { recursive: true });
 put('LICENSE', 'LICENSE.txt');
 // which recordings are there for the page to ask for (none, in a copy of this repo: see MISSING_ASSETS.md)
