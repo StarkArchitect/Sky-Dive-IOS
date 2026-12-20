@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.3 — Installed-app update reliability
+
+- Generate the service-worker cache name from the package version on every build.
+- Ensure installed PWA copies receive new controls and styles instead of continuing to serve an older release cache.
+
+
 ## 1.1.2 — Mobile sprint
 
 - Added a dedicated hold-to-sprint touch control beside Forward.
