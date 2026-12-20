@@ -21,7 +21,10 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
       '<small>Camera off · hand tracking runs locally in this browser</small>' +
     '</aside>' +
     '<div class="sky-touch" aria-label="Touch game controls">' +
-      '<div class="stick"><div class="stick-ring"><div class="stick-knob"></div></div><small>MOVE</small></div>' +
+      '<div class="sky-movement">' +
+        '<div class="sky-stick" aria-label="Movement joystick"><div class="stick-ring"><div class="stick-knob"></div></div><small>MOVE</small></div>' +
+        '<button class="sky-forward" data-move="forward" type="button" aria-label="Hold to move forward"><span class="arrow" aria-hidden="true">▲</span><small>FORWARD</small></button>' +
+      '</div>' +
       '<div class="actions">' +
         '<div><button data-a="prev" type="button">− SPELL</button><button data-a="next" type="button">+ SPELL</button><button data-a="reset" type="button">RESTORE</button></div>' +
         '<div class="big"><button data-a="jump" type="button">JUMP</button><button data-a="dash" type="button">DASH</button><button data-a="cast" class="cast" type="button">CAST</button></div>' +
@@ -152,10 +155,24 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
   });
   reveal();
 
-  const stick = root.querySelector('.stick');
+  const stick = root.querySelector('.sky-stick');
   const ring = root.querySelector('.stick-ring');
   const knob = root.querySelector('.stick-knob');
-  let stickId = null;
+  const forwardButton = root.querySelector('[data-move="forward"]');
+  let stickId = null, stickActive = false, stickX = 0, stickY = 0;
+  let forwardPointer = null, forwardHeld = false;
+  // Combine the analog stick and the dedicated forward hold button. This also lets players steer
+  // with the stick while keeping forward pressed with another finger.
+  const updateMovement = () => {
+    let x = stickActive ? stickX : 0;
+    let y = forwardHeld ? 1 : (stickActive ? stickY : 0);
+    const length = Math.hypot(x, y);
+    if (length > 1) { x /= length; y /= length; }
+    state.moveActive = stickActive || forwardHeld;
+    state.moveX = x;
+    state.moveY = y;
+    if (state.moveActive) state.enabled = true;
+  };
   const moveStick = event => {
     if (stickId !== event.pointerId) return;
     const rect = ring.getBoundingClientRect();
@@ -166,28 +183,49 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
     const scale = distance > max ? max / distance : 1;
     const x = dx * scale, y = dy * scale;
     knob.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-    state.enabled = true;
-    state.moveActive = true;
-    state.moveX = x / max;
-    state.moveY = -y / max;
+    stickX = x / max;
+    stickY = -y / max;
+    updateMovement();
   };
   const endStick = event => {
     if (stickId !== event.pointerId) return;
     stickId = null;
-    state.moveActive = false;
-    state.moveX = state.moveY = 0;
+    stickActive = false;
+    stickX = stickY = 0;
     knob.style.transform = '';
+    updateMovement();
   };
   stick.addEventListener('pointerdown', event => {
     event.preventDefault();
     stickId = event.pointerId;
-    stick.setPointerCapture(event.pointerId);
+    stickActive = true;
+    try { stick.setPointerCapture(event.pointerId); } catch { /* Optional capture. */ }
     moveStick(event);
   });
   stick.addEventListener('pointermove', moveStick);
   stick.addEventListener('pointerup', endStick);
   stick.addEventListener('pointercancel', endStick);
   stick.addEventListener('lostpointercapture', endStick);
+
+  const pressForward = event => {
+    event.preventDefault();
+    forwardPointer = event.pointerId;
+    forwardHeld = true;
+    forwardButton.classList.add('active');
+    try { forwardButton.setPointerCapture(event.pointerId); } catch { /* Optional capture. */ }
+    updateMovement();
+  };
+  const releaseForward = event => {
+    if (forwardPointer !== null && event?.pointerId !== undefined && event.pointerId !== forwardPointer) return;
+    forwardPointer = null;
+    forwardHeld = false;
+    forwardButton.classList.remove('active');
+    updateMovement();
+  };
+  forwardButton.addEventListener('pointerdown', pressForward);
+  forwardButton.addEventListener('pointerup', releaseForward);
+  forwardButton.addEventListener('pointercancel', releaseForward);
+  forwardButton.addEventListener('lostpointercapture', releaseForward);
 
   root.querySelectorAll('[data-a]').forEach(button => {
     const action = button.dataset.a;
