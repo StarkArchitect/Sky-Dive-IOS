@@ -126,7 +126,7 @@ export function createWebControls({ input, canvas, renderer, quality, onPause = 
   pauseButton.addEventListener('click', () => { releaseTouchMovement(); onPause(); });
   const setPaused = value => {
     isPaused = Boolean(value);
-    if (isPaused) releaseTouchMovement();
+    if (isPaused) { releaseTouchMovement(); closeQualityPanel(); }
     pauseButton.textContent = isPaused ? 'RESUME' : 'PAUSE';
     pauseButton.setAttribute('aria-label', isPaused ? 'Resume game' : 'Pause game');
   };
