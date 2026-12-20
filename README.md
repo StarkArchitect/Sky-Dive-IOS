@@ -12,5 +12,7 @@ This imports the MIT-licensed v2.2.1 code from https://github.com/alan313313/sma
 The default experience is the sandbox. Mixamo wizard/animation files and Sonniss recordings are omitted because their terms do not allow redistribution as standalone files. The built-in procedural game sound, licensed music and UI artwork remain with source credits.
 The responsive touch and optional camera adapter in src/web-controls.js is an original addition for this web port.
 
-## Build
-npm ci && npm run build. Output: dist/. GitHub Actions can publish it to GitHub Pages.
+## Build and publish
+Run `npm ci` then `npm run build`; output is written to `dist/`.
+
+For first-time GitHub Pages publishing, open this repository's **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**, and save. Then open **Actions → Deploy Sky Dive Web to GitHub Pages → Run workflow**. Future manual deployments can be started there as well.
