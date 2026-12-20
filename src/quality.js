@@ -30,7 +30,7 @@ export function deviceProfile({
 /** Hysteresis: reduce resolution after sustained slow frames; restore it only after a long stable period. */
 export function nextAdaptiveScale({ scale, min, max, averageMs, slowMs, fastMs }) {
   if (averageMs > 21 && slowMs >= 1400) return roundScale(clamp(scale - 0.08, min, max));
-  if (averageMs < 14.7 && fastMs >= 5200) return roundScale(clamp(scale + 0.04, min, max));
+  if (averageMs < 17.5 && fastMs >= 5200) return roundScale(clamp(scale + 0.04, min, max));
   return roundScale(clamp(scale, min, max));
 }
 
@@ -87,7 +87,7 @@ export function createQualityManager({ renderer, onResize = () => {}, disabled =
     if (mode === 'performance') return 0.64;
     if (mode === 'battery') return 0.46;
     if (mode === 'custom') return clamp(0.46 + 0.54 * ((ratio - minRatio) / Math.max(0.01, profile.maxRatio - minRatio)), 0.46, 1);
-    return clamp(0.62 + 0.38 * (ratio / Math.max(0.6, profile.autoCap)), 0.62, 1);
+    return clamp(0.45 + 0.55 * ((ratio - minRatio) / Math.max(0.01, profile.autoCap - minRatio)), 0.45, 1);
   };
   const getStats = () => ({
     mode,
@@ -159,7 +159,7 @@ export function createQualityManager({ renderer, onResize = () => {}, disabled =
     frames = Math.max(0, Math.round(particleCount));
     if (mode === 'auto') {
       if (averageMs > 21) { slowMs += measured; fastMs = 0; }
-      else if (averageMs < 14.7) { fastMs += measured; slowMs = 0; }
+      else if (averageMs < 17.5) { fastMs += measured; slowMs = 0; }
       else { slowMs = Math.max(0, slowMs - measured * 0.6); fastMs = Math.max(0, fastMs - measured); }
       const now = performance.now();
       if (now - lastChange > 1500) {
