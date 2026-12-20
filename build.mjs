@@ -20,6 +20,27 @@ put('LICENCE-NOTES.md', 'LICENCE-NOTES.md');
 put('vendor/three-avbd/LICENSE', 'LICENSE-three-avbd.txt');
 put('vendor/three-avbd/THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.md');
 
+
+const workerPath = path.join(dist, 'sw.js');
+const workerPlaceholder = 'const PRECACHE_ASSETS = [];';
+if (!fs.existsSync(workerPath)) throw new Error('The service worker was not copied into dist/');
+const precache = [];
+const collectPrecache = (dir) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const absolute = path.join(dir, entry.name);
+    if (entry.isDirectory()) collectPrecache(absolute);
+    else if (absolute !== workerPath) {
+      precache.push('./' + path.relative(dist, absolute).split(path.sep).join('/'));
+    }
+  }
+};
+collectPrecache(dist);
+let worker = fs.readFileSync(workerPath, 'utf8');
+if (!worker.includes(workerPlaceholder)) throw new Error('Service worker precache placeholder missing');
+worker = worker.replace(workerPlaceholder, `const PRECACHE_ASSETS = ${JSON.stringify(precache)};`);
+fs.writeFileSync(workerPath, worker);
+console.log(`offline precache: ${precache.length} files`);
+
 let bytes = 0;
 const walk = (dir) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
