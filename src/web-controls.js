@@ -1,5 +1,6 @@
 export function createWebControls({ input, canvas, renderer, onPause = () => {} }) {
   const state = input.web;
+  let releaseTouchMovement = () => {};
   const touch = Boolean(navigator.maxTouchPoints || matchMedia('(pointer: coarse)').matches);
   const appVersion = document.documentElement.dataset.appVersion || 'dev';
   const root = document.createElement('section');
@@ -81,7 +82,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
 
   // Pause is handed back to the game so its existing pause menu and clock remain authoritative.
   let isPaused = false;
-  pauseButton.addEventListener('click', () => onPause());
+  pauseButton.addEventListener('click', () => { releaseTouchMovement(); onPause(); });
   const setPaused = value => {
     isPaused = Boolean(value);
     if (isPaused) releaseTouchMovement();
@@ -111,6 +112,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
   hideButton.addEventListener('click', () => {
     controlsHidden = !controlsHidden;
     root.classList.toggle('controls-hidden', controlsHidden);
+    if (controlsHidden) releaseTouchMovement();
     hideButton.textContent = controlsHidden ? 'SHOW CONTROLS' : 'HIDE CONTROLS';
   });
 
@@ -166,7 +168,8 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
   const sprintButton = root.querySelector('[data-move="sprint"]');
   let stickId = null, stickActive = false, stickX = 0, stickY = 0;
   let forwardPointer = null, forwardHeld = false, sprintPointer = null;
-  let releaseTouchMovement = () => {};
+  sprintButton.setAttribute('aria-pressed', 'false');
+  forwardButton.setAttribute('aria-pressed', 'false');
   // Combine the analog stick and the dedicated forward hold button. This also lets players steer
   // with the stick while keeping forward pressed with another finger.
   const updateMovement = () => {
@@ -218,6 +221,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
     forwardPointer = event.pointerId;
     forwardHeld = true;
     forwardButton.classList.add('active');
+    forwardButton.setAttribute('aria-pressed', 'true');
     try { forwardButton.setPointerCapture(event.pointerId); } catch { /* Optional capture. */ }
     updateMovement();
   };
@@ -226,6 +230,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
     forwardPointer = null;
     forwardHeld = false;
     forwardButton.classList.remove('active');
+    forwardButton.setAttribute('aria-pressed', 'false');
     updateMovement();
   };
   forwardButton.addEventListener('pointerdown', pressForward);
