@@ -1,0 +1,113 @@
+name: Bootstrap web game source
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: write
+  pages: read
+jobs:
+  import-and-build:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+      - name: Check out the MIT source mirror
+        uses: actions/checkout@v4
+        with:
+          repository: alan313313/small-magic
+          ref: main
+          path: upstream
+      - name: Import licensed source and assets
+        run: |
+          rsync -a upstream/ ./ --exclude='.git/' --exclude='.github/' --exclude='node_modules/' --exclude='dist/' --exclude='public/people/' --exclude='public/audio/'
+          rm -rf upstream
+      - name: Add the web-specific controls and metadata
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("src/input.js")
+          s=p.read_text()
+          needle="    this.lockable = true;"
+          if needle not in s: raise SystemExit("Input constructor marker missing")
+          s=s.replace(needle,needle+"""
+              this.web = {
+                enabled:false, moveActive:false, moveX:0, moveY:0,
+                lookX:0, lookY:0, cast:null, jumpPressed:false,
+                dashPressed:false, spell:0, reset:false, resetHold:0,
+                viewPressed:false,
+              };""",1)
+          needle="resetHold: 0,"
+          if needle not in s: raise SystemExit("Input reset marker missing")
+          s=s.replace(needle,needle+" reset: this.pressed.has('KeyR'),",1)
+          needle="    this.mouse.x = this.mouse.y = this.mouse.wheel = 0;\n    this.pressed.clear();"
+          addition="""
+              const w=this.web;
+              if(w.enabled){
+                if(w.moveActive){s.move={x:w.moveX,y:w.moveY};s.walk=false;}
+                s.look.x+=w.lookX;s.look.y+=w.lookY;
+                if(w.cast!==null)s.cast=w.cast;
+                if(w.jumpPressed){s.jump=true;s.jumpHeld=true;}
+                if(w.dashPressed)s.dash=true;
+                s.spell+=w.spell;
+                if(w.reset)s.reset=true;
+                s.resetHold=w.resetHold||0;
+                if(w.viewPressed)s.view=true;
+                if(w.moveActive||w.cast!==null||w.jumpPressed||w.dashPressed||w.spell||w.reset||w.viewPressed)s.device='touch';
+                w.lookX=w.lookY=0;
+                w.jumpPressed=w.dashPressed=w.reset=w.viewPressed=false;
+                w.spell=0;
+              }
+          """
+          if needle not in s: raise SystemExit("Input frame marker missing")
+          s=s.replace(needle,addition+"\n"+needle,1)
+          p.write_text(s)
+          p=Path("src/main.js")
+          s=p.read_text()
+          s=s.replace("import { Input } from './input.js';","import { Input } from './input.js';\nimport { createWebControls } from './web-controls.js';",1)
+          s=s.replace("let duelling = !q.has('sandbox') && !q.has('nowizard');","let duelling = q.has('duel') && !q.has('sandbox') && !q.has('nowizard');",1)
+          needle="const input = new Input(renderer.domElement, { pads: !capture && !testing && !q.has('nopad') });"
+          if needle not in s: raise SystemExit("Main input marker missing")
+          s=s.replace(needle,needle+"\nconst webControls = createWebControls({ input, canvas: renderer.domElement });",1)
+          p.write_text(s)
+          Path(".github/workflows/bootstrap-sky-dive-web.yml").unlink(missing_ok=True)
+          Path(".github/workflows/pr-bootstrap.yml").unlink(missing_ok=True)
+          Path("WEB_BOOTSTRAP_TRIGGER.md").unlink(missing_ok=True)
+          PY
+          cat > README.md <<'EOF'
+          # Sky Dive Web — Small Magic sandbox
+
+          Responsive browser port based on the MIT-licensed Small Magic v2.2.1 source. Target platforms: iOS, Android, Windows, macOS and desktop browsers with WebGL 2.
+
+          ## Controls
+          Desktop: WASD move, mouse look, left click cast, 1–9 or wheel change spell, Space jump, Shift dash, R restore meadow, V change view, P pause.
+          Touch: left virtual joystick to move, drag the right side to look, CAST / JUMP / DASH / SPELL / RESTORE controls.
+          Optional hand camera: choose ENABLE HAND CAMERA and grant permission. Pinch thumb and index to cast; move the palm to aim; open palm selects the next spell; fist selects the previous spell; two fingers change view; thumbs-up jumps. Camera is opt-in. Frames are processed in the browser and are not uploaded or recorded by this project. Camera access requires HTTPS or localhost.
+
+          ## Assets and licence
+          This imports the MIT-licensed v2.2.1 code from https://github.com/alan313313/small-magic, which identifies itself as a mirror of the last MIT-licensed upstream tag. Later proprietary Patch releases are not copied. Retain LICENSE, LICENCE-NOTES.md, MISSING_ASSETS.md, public/CREDITS.md and third-party notices.
+          The default experience is the sandbox. Mixamo wizard/animation files and Sonniss recordings are omitted because their terms do not allow redistribution as standalone files. The built-in procedural game sound, licensed music and UI artwork remain with source credits.
+          The responsive touch and optional camera adapter in src/web-controls.js is an original addition for this web port.
+
+          ## Build
+          npm ci && npm run build. Output: dist/. GitHub Actions can publish it to GitHub Pages.
+          EOF
+      - name: Install dependencies and build
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --check src/web-controls.js
+      - run: npm run build
+      - name: Commit the imported game to the PR branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import MIT Small Magic sandbox and add cross-platform web controls" || true
+          git push origin HEAD:${{ github.event.pull_request.head.ref }}
