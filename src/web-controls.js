@@ -1,4 +1,4 @@
-export function createWebControls({ input, canvas, renderer, onPause = () => {} }) {
+export function createWebControls({ input, canvas, renderer, quality, onPause = () => {} }) {
   const state = input.web;
   let releaseTouchMovement = () => {};
   const touch = Boolean(navigator.maxTouchPoints || matchMedia('(pointer: coarse)').matches);
@@ -16,6 +16,27 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
         '<button data-ui="hide" type="button">HIDE CONTROLS</button>' +
       '</div>' +
     '</div>' +
+    '<aside class="sky-quality-panel" hidden aria-label="Graphics and performance settings">' +
+      '<div class="sky-quality-heading"><b>GRAPHICS & PERFORMANCE</b><button type="button" data-quality-close aria-label="Close quality settings">×</button></div>' +
+      '<div class="sky-quality-stats">' +
+        '<div><small>FPS</small><b data-quality-stat="fps">--</b></div>' +
+        '<div><small>FRAME TIME</small><b data-quality-stat="frame">-- ms</b></div>' +
+        '<div><small>RENDER SIZE</small><b data-quality-stat="resolution">--</b></div>' +
+        '<div><small>PARTICLES</small><b data-quality-stat="particles">--</b></div>' +
+      '</div>' +
+      '<div class="sky-quality-presets">' +
+        '<button type="button" data-quality-mode="auto">AUTO</button>' +
+        '<button type="button" data-quality-mode="high">HIGH</button>' +
+        '<button type="button" data-quality-mode="balanced">BALANCED</button>' +
+        '<button type="button" data-quality-mode="performance">PERFORMANCE</button>' +
+        '<button type="button" data-quality-mode="battery">BATTERY</button>' +
+      '</div>' +
+      '<label class="sky-quality-scale">RENDER SCALE <output data-quality-stat="scale">--%</output>' +
+        '<input data-quality-scale type="range" min="60" max="150" step="1" value="120" />' +
+      '</label>' +
+      '<div class="sky-quality-footer"><span data-quality-stat="status">Preparing device profile…</span><button type="button" data-quality-reset>RESET AUTO</button></div>' +
+      '<small class="sky-quality-device" data-quality-stat="device">DEVICE PROFILE: --</small>' +
+    '</aside>' +
     '<aside class="sky-camera">' +
       '<button class="camera-toggle" type="button">ENABLE HAND CAMERA</button>' +
       '<video playsinline muted></video>' +
@@ -53,32 +74,52 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
   const fullscreenButton = toolbarButton('fullscreen');
   const installButton = toolbarButton('install');
   const hideButton = toolbarButton('hide');
+  const qualityPanel = root.querySelector('.sky-quality-panel');
+  const qualityClose = root.querySelector('[data-quality-close]');
+  const qualityScale = root.querySelector('[data-quality-scale]');
+  const qualityScaleOutput = root.querySelector('[data-quality-stat="scale"]');
+  const qualityModeButtons = [...root.querySelectorAll('[data-quality-mode]')];
+  const qualityStats = Object.fromEntries([...root.querySelectorAll('[data-quality-stat]')].map(el => [el.dataset.qualityStat, el]));
 
-  // Keep the browser's drawing buffer within a deliberate budget on mobile GPUs.
-  const qualityModes = [
-    { key: 'auto', label: 'AUTO', ratio: Math.min(window.devicePixelRatio || 1, 1.5) },
-    { key: 'balanced', label: 'BALANCED', ratio: Math.min(window.devicePixelRatio || 1, 1.0) },
-    { key: 'battery', label: 'BATTERY', ratio: Math.min(window.devicePixelRatio || 1, 0.75) },
-  ];
-  let qualityIndex = 0;
-  try {
-    const saved = localStorage.getItem('sky-dive.quality');
-    const index = qualityModes.findIndex(mode => mode.key === saved);
-    if (index >= 0) qualityIndex = index;
-  } catch { /* Private browsing may block local storage. */ }
-  const applyQuality = () => {
-    const mode = qualityModes[qualityIndex];
-    renderer.setPixelRatio(mode.ratio);
-    window.dispatchEvent(new Event('resize'));
-    qualityButton.textContent = 'QUALITY: ' + mode.label;
-    try { localStorage.setItem('sky-dive.quality', mode.key); } catch { /* Optional preference. */ }
-    say('Graphics quality: ' + mode.label.toLowerCase());
+  const renderQuality = stats => {
+    qualityButton.textContent = 'QUALITY: ' + stats.label;
+    if (qualityStats.fps) qualityStats.fps.textContent = String(stats.fps);
+    if (qualityStats.frame) qualityStats.frame.textContent = stats.frameMs.toFixed(1) + ' ms';
+    if (qualityStats.resolution) qualityStats.resolution.textContent = stats.width + ' × ' + stats.height;
+    if (qualityStats.particles) qualityStats.particles.textContent = stats.particles.toLocaleString();
+    if (qualityStats.status) qualityStats.status.textContent = stats.status;
+    if (qualityStats.device) qualityStats.device.textContent = 'DEVICE PROFILE: ' + stats.tier.toUpperCase() + (stats.adaptive ? ' · ADAPTIVE' : '');
+    if (qualityScale && document.activeElement !== qualityScale) qualityScale.value = String(stats.scalePercent);
+    if (qualityScale) qualityScale.max = String(stats.maxPercent);
+    if (qualityScaleOutput) qualityScaleOutput.textContent = stats.scalePercent + '%';
+    for (const button of qualityModeButtons) {
+      button.classList.toggle('active', button.dataset.qualityMode === stats.mode);
+      button.setAttribute('aria-pressed', String(button.dataset.qualityMode === stats.mode));
+    }
   };
-  applyQuality();
+  const closeQualityPanel = () => {
+    qualityPanel.hidden = true;
+    qualityButton.setAttribute('aria-expanded', 'false');
+  };
+  qualityButton.setAttribute('aria-expanded', 'false');
   qualityButton.addEventListener('click', () => {
-    qualityIndex = (qualityIndex + 1) % qualityModes.length;
-    applyQuality();
+    qualityPanel.hidden = !qualityPanel.hidden;
+    qualityButton.setAttribute('aria-expanded', String(!qualityPanel.hidden));
   });
+  qualityClose.addEventListener('click', closeQualityPanel);
+  for (const button of qualityModeButtons) {
+    button.addEventListener('click', () => {
+      quality.setMode(button.dataset.qualityMode);
+      say('Graphics preset: ' + button.dataset.qualityMode);
+    });
+  }
+  qualityScale.addEventListener('input', () => quality.setScale(Number(qualityScale.value)));
+  root.querySelector('[data-quality-reset]').addEventListener('click', () => {
+    quality.setMode('auto');
+    say('Adaptive quality restored.');
+  });
+  quality.onStats(renderQuality);
+  quality.onChange(renderQuality);
 
   // Pause is handed back to the game so its existing pause menu and clock remain authoritative.
   let isPaused = false;
@@ -112,7 +153,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
   hideButton.addEventListener('click', () => {
     controlsHidden = !controlsHidden;
     root.classList.toggle('controls-hidden', controlsHidden);
-    if (controlsHidden) releaseTouchMovement();
+    if (controlsHidden) { releaseTouchMovement(); closeQualityPanel(); }
     hideButton.textContent = controlsHidden ? 'SHOW CONTROLS' : 'HIDE CONTROLS';
   });
 
