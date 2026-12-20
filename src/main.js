@@ -148,7 +148,7 @@ const post = createPage(renderer);
 const fx = createFx(air);
 scene.add(fx.group);
 // Graphics quality owns the renderer's drawing scale and the particle emission budget.
-const quality = createQualityManager({ renderer, onResize: () => post.resize(), disabled: capture });
+const quality = createQualityManager({ renderer, onResize: () => { for (const fit of fitting) fit(); }, disabled: capture });
 quality.onChange(({ effects }) => fx.setQuality(effects));
 let toggleWebPause = () => {};
 const webControls = createWebControls({ input, canvas: renderer.domElement, renderer, quality, onPause: () => toggleWebPause() });
