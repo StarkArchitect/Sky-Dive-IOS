@@ -40,6 +40,7 @@ import { createMusic } from './music.js';
 import { glyph, kindOf, padNow, KINDS } from './pads.js';
 import { createCleave } from './cleave.js';
 import { createGiant } from './giant.js';
+import { createQualityManager } from './quality.js';
 
 const q = new URLSearchParams(location.search);
 const capture = q.has('capture'), testing = q.has('patch-test');
@@ -142,12 +143,15 @@ if (staff) {
   staff.tip = (eye, out) => (third && me ? me.held.heart(out) : tip0(eye, out));
 }
 const input = new Input(renderer.domElement, { pads: !capture && !testing && !q.has('nopad') });
-let toggleWebPause = () => {};
-const webControls = createWebControls({ input, canvas: renderer.domElement, renderer, onPause: () => toggleWebPause() });
 const post = createPage(renderer);
 // magic: what is seen of it in the air, the fire that spreads by itself, and the spells
 const fx = createFx(air);
 scene.add(fx.group);
+// Graphics quality owns the renderer's drawing scale and the particle emission budget.
+const quality = createQualityManager({ renderer, onResize: () => post.resize(), disabled: capture });
+quality.onChange(({ effects }) => fx.setQuality(effects));
+let toggleWebPause = () => {};
+const webControls = createWebControls({ input, canvas: renderer.domElement, renderer, quality, onPause: () => toggleWebPause() });
 // things to break: what is built in the meadow, standing on Patch's destruction physics. Where there is no WebGPU, none.
 // (They are raised before the fire is made: nothing grows through their paving, so nothing burns there.)
 say('Raising the walls');
@@ -428,7 +432,13 @@ function run() {
   const going = shown && (begun || titled) && !paused && !capture;
   // (stopped with a menu over it, sound goes on: the menu has sounds of its own, and the world is turned down under it)
   if (sound && !capture) { if (going || (menuUp && shown)) sound.wake(); else sound.sleep(); }
-  renderer.setAnimationLoop(going ? () => { if (innerWidth !== fitW || innerHeight !== fitH) fitView(); const now = performance.now(); tick((now - last) / 1000); last = now; } : null);
+  renderer.setAnimationLoop(going ? () => {
+    if (innerWidth !== fitW || innerHeight !== fitH) fitView();
+    const now = performance.now(), frameMs = now - last;
+    tick(frameMs / 1000);
+    last = now;
+    quality.sample(frameMs, fx.count);
+  } : null);
 }
 fitView();
 loaded = true;
