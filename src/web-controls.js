@@ -270,6 +270,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
     forwardPointer = null;
     forwardHeld = false;
     forwardButton.classList.remove('active');
+    forwardButton.setAttribute('aria-pressed', 'false');
     sprintPointer = null;
     state.sprintHeld = false;
     sprintButton.classList.remove('active');
