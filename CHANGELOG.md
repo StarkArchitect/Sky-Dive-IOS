@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 — Elemental combos
+
+- Added Firestorm: Wind can carry a recent Fire burst forward, igniting burnable meadow along its path.
+- Added Blizzard: Wind can carry a recent Frost patch forward, freezing the ground and nearby trees while extinguishing fire.
+- Combos require the recent elemental patch to intersect the forward gust path and expire after seven seconds.
+- Added on-screen combo notifications and regression tests for path matching and expiry.
+
+
 ## 1.1.3 — Installed-app update reliability
 
 - Generate the service-worker cache name from the package version on every build.

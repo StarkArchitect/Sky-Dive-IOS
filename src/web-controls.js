@@ -465,6 +465,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
   return {
     stopCamera,
     setPaused,
+    notify: say,
     destroy() {
       stopCamera();
       clearTimeout(toastTimer);

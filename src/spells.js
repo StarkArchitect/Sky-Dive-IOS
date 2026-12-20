@@ -13,6 +13,7 @@
 //           frozen instant, and everything it crossed comes apart along it.
 // Every spell is a light, and where a poured one works it draws its seal on the ground.
 import * as THREE from 'three';
+import { findWindCombo, rememberElement } from './elemental-combos.js';
 
 /** The Colossus is not finished: he is in the game only when the address says ?colossus. */
 export const COLOSSUS = new URLSearchParams(location.search).has('colossus');
@@ -30,11 +31,13 @@ export const SPELLS = [
 ].filter((s) => s.key !== 'colossus' || COLOSSUS);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-export function createSpells({ world, air, fx, fire, staff, beam, ruin, blast, hole, twister, time, cleave, giant, camera, walker, dom, onSelect }) {
+export function createSpells({ world, air, fx, fire, staff, beam, ruin, blast, hole, twister, time, cleave, giant, camera, walker, dom, onSelect, onCombo = () => {} }) {
   const U = air.uniforms, rnd = fx.rnd, cols = SPELLS.map((s) => new THREE.Color(s.colour));
   const dir = V(0, 0, -1), tip = V(0, 0, 0), tmp = V(0, 0, 0), flat = V(0, 0, 0);
   const bolts = [], gusts = [], flash = { x: 0, y: -999, z: 0, power: 0, r: 1, c: [1, 1, 1] }, shock = { x: 0, z: 0, r: 1, power: 0 };
   let selected = 0, down = false, hold = 0, sealPower = 0, cooldown = 0, kick = 0, beamPower = 0, beamKind = 'frost', channel = false, tether = false, leash = false;
+  let spellClock = 0, recentElement = null;
+  const remember = (key, x, z) => { recentElement = rememberElement(key, x, z, spellClock); };
   const beamTo = V(0, 0, -1);
   const select = (i) => { if (time && time.phase !== 'idle' && ((i % SPELLS.length) + SPELLS.length) % SPELLS.length !== selected) time.end(); if (channel) { channel = false; blast.cancel(); } if (tether) { tether = false; hole.release(); } if (leash) { leash = false; twister.release(); } cleave?.cancel(); if (giant?.busy && giant.phase !== 'after') giant.clear(); selected = ((i % SPELLS.length) + SPELLS.length) % SPELLS.length; hold = 0; onSelect?.(selected); };
   if (dom) {
@@ -63,6 +66,7 @@ export function createSpells({ world, air, fx, fire, staff, beam, ruin, blast, h
   function burst(p, big) {
     const onWater = world.ground(p.x, p.z) < world.water, r = 1.5 + 2.3 * big;
     heard?.('fireBurst', { p, big, water: onWater });
+    if (!onWater) remember('fire', p.x, p.z);
     for (let i = 0, n = 70 + 150 * big; i < n; i++) {
       const a = Math.random() * 6.283, up = Math.random(), sp = (2 + 7 * Math.random()) * (1 + big);
       fx.spawn({ kind: 0, x: p.x + rnd(0.3), y: p.y + 0.2, z: p.z + rnd(0.3), vx: Math.cos(a) * sp * (1 - up * 0.6), vy: 1 + up * sp * 0.8, vz: Math.sin(a) * sp * (1 - up * 0.6), life: 0.35 + 0.55 * Math.random(), size: [0.5 + 0.6 * big, 1.0 + 1.3 * big], colour: [1, 1, 1], drag: 2.4 });
@@ -95,7 +99,22 @@ export function createSpells({ world, air, fx, fire, staff, beam, ruin, blast, h
   function throwWind(charge) {
     heard?.('windThrow', { charge });
     flat.set(dir.x, 0, dir.z).normalize();
-    gusts.push({ x: walker.feet.x + flat.x * 1.5, z: walker.feet.z + flat.z * 1.5, dx: flat.x, dz: flat.z, t: 0, life: 1.1 + 0.8 * charge, wide: 4.5 + 4.5 * charge, speed: 22, hit: new Set() });
+    const start = { x: walker.feet.x + flat.x * 1.5, z: walker.feet.z + flat.z * 1.5 };
+    const life = 1.1 + 0.8 * charge, wide = 4.5 + 4.5 * charge;
+    const combo = findWindCombo(recentElement, spellClock, start, { x: flat.x, z: flat.z }, life * 22 * 1.15, wide + 2.5);
+    if (combo) {
+      recentElement = null;
+      onCombo(combo === 'firestorm'
+        ? 'FIRESTORM! Wind carries your recent Fire spell into a spreading flame.'
+        : 'BLIZZARD! Wind carries your recent Frost spell across the meadow.');
+    }
+    gusts.push({
+      x: start.x, z: start.z, dx: flat.x, dz: flat.z, t: 0,
+      life: life * (combo ? 1.12 : 1),
+      wide: wide * (combo ? 1.15 : 1),
+      speed: combo === 'firestorm' ? 24 : 22,
+      combo, comboPulse: 0, hit: new Set(),
+    });
     kick = 0.5 + 0.5 * charge; cooldown = 0.3;
     for (let i = 0; i < 26; i++) fx.spawn({ kind: 5, x: tip.x + rnd(0.3), y: tip.y + rnd(0.3), z: tip.z + rnd(0.3), vx: dir.x * 26 + rnd(7), vy: dir.y * 26 + rnd(5), vz: dir.z * 26 + rnd(7), life: 0.22 + 0.15 * Math.random(), size: [0.012, 0.012], colour: [0.92, 1, 0.96], alpha: 0.5, rot: 30 + 30 * Math.random() });
   }
@@ -106,11 +125,13 @@ export function createSpells({ world, air, fx, fire, staff, beam, ruin, blast, h
     press() { down = true; }, release() { down = false; },
     get busy() { return bolts.length + gusts.length; },
     /** Whatever is being cast or is in the air comes to nothing (the world is being put back). */
-    reset() { bolts.length = 0; gusts.length = 0; if (channel) { channel = false; blast.cancel(); } if (tether) { tether = false; hole.release(); } if (leash) { leash = false; twister.release(); } cleave?.clear(); giant?.clear(); down = false; hold = 0; cooldown = 0.4; flash.power = 0; shock.power = 0; },
+    reset() { bolts.length = 0; gusts.length = 0; recentElement = null; spellClock = 0; if (channel) { channel = false; blast.cancel(); } if (tether) { tether = false; hole.release(); } if (leash) { leash = false; twister.release(); } cleave?.clear(); giant?.clear(); down = false; hold = 0; cooldown = 0.4; flash.power = 0; shock.power = 0; },
     /** How bright the last burst still is to the eye, 0 to 1. */
     get glare() { return flash.power * flash.power * Math.max(0, 1 - Math.hypot(flash.x - camera.position.x, flash.z - camera.position.z) / 50); },
     blast, hole, twister, cleave, giant,
     update(dt, realDt = dt) {
+      spellClock += Math.max(0, realDt);
+      if (recentElement && spellClock > recentElement.expiresAt) recentElement = null;
       const spell = SPELLS[selected], col = cols[selected];
       camera.getWorldDirection(dir);
       staff.tip(camera, tip);
@@ -127,7 +148,7 @@ export function createSpells({ world, air, fx, fire, staff, beam, ruin, blast, h
         // Time: pressed it stops, held it is wound back, pressed again it is let go (time.js)
         time?.hold(down, realDt, walker.feet, tip);
         // (a bolt or a gust that was on its way when time was wound back is unmade)
-        if (time?.phase === 'back') { bolts.length = 0; gusts.length = 0; }
+        if (time?.phase === 'back') { bolts.length = 0; gusts.length = 0; recentElement = null; }
         hold = 0;
         // (the seal another spell left on the ground would stand there for as long as time did: it goes out)
         if (time && time.phase !== 'idle') { power = 1.6 + 0.5 * time.back; circle = 1; sealPower = Math.max(0, sealPower - realDt * 2.5); }
@@ -229,6 +250,7 @@ export function createSpells({ world, air, fx, fire, staff, beam, ruin, blast, h
             U.uSeal.value.z = spread;
             const floor = (x, z) => Math.max(world.ground(x, z), world.water);
             world.mark(target.x, target.z, spread, 1, dt * 1.3);
+            remember('frost', target.x, target.z);
             if (fire.quench(target.x, target.z, spread * 0.9)) for (let i = 0; i < 3; i++) fx.spawn({ kind: 2, x: target.x + rnd(1.5), y: target.y + 0.4, z: target.z + rnd(1.5), vy: 2.2, life: 1.8, size: [0.6, 2.2], colour: [0.92, 0.95, 1], alpha: 0.4, wind: 0.5 });
             // cold rolling outward over the ground from where it lands: mist that keeps low, and lines of it
             const n2 = 46 * dt;
@@ -317,6 +339,37 @@ export function createSpells({ world, air, fx, fire, staff, beam, ruin, blast, h
         const g = gusts[i];
         g.t += dt; g.x += g.dx * g.speed * dt; g.z += g.dz * g.speed * dt;
         const u = Math.min(1, g.t / g.life), fade = Math.min(1, g.t / 0.12) * (1 - Math.max(0, (u - 0.55) / 0.45) ** 2), y = world.ground(g.x, g.z);
+        // Elemental reactions travel with the gust and alter the meadow in short, bounded pulses.
+        if (g.combo) {
+          g.comboPulse -= dt;
+          if (g.comboPulse <= 0) {
+            g.comboPulse = 0.12;
+            const radius = g.wide * 0.55;
+            if (g.combo === 'firestorm') {
+              fire.ignite(g.x, g.z, radius, 0.5);
+              const count = 8;
+              for (let q = 0; q < count; q++) {
+                const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * radius;
+                fx.spawn({ kind: 1, x: g.x + Math.cos(a) * r, y: y + 0.25 + Math.random() * 0.8, z: g.z + Math.sin(a) * r, vx: g.dx * (5 + 5 * Math.random()) + rnd(2), vy: 1.5 + 3 * Math.random(), vz: g.dz * (5 + 5 * Math.random()) + rnd(2), life: 0.6 + 0.6 * Math.random(), size: [0.04, 0.012], colour: [1, 0.48, 0.1], grav: -1.2, drag: 0.55 });
+              }
+            } else if (g.combo === 'blizzard') {
+              world.mark(g.x, g.z, radius, 1, 0.156);
+              fire.quench(g.x, g.z, radius);
+              for (let t = 1; t < world.trees.length; t++) {
+                const tree = world.trees[t];
+                if (Math.hypot(tree.x - g.x, tree.z - g.z) <= radius + tree.r && tree.burnt < 0.95) {
+                  tree.frost = Math.min(1, tree.frost + 0.045);
+                  tree.burning = 0;
+                  world.treeChanged(tree);
+                }
+              }
+              for (let q = 0; q < 8; q++) {
+                const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * radius;
+                fx.spawn({ kind: 3, x: g.x + Math.cos(a) * r, y: y + 0.2 + Math.random() * 1.2, z: g.z + Math.sin(a) * r, vx: g.dx * (2 + 3 * Math.random()) + rnd(1.6), vy: 0.6 + 1.8 * Math.random(), vz: g.dz * (2 + 3 * Math.random()) + rnd(1.6), life: 0.7 + 0.8 * Math.random(), size: [0.1, 0.025], colour: [0.72, 0.9, 1], drag: 0.35 });
+              }
+            }
+          }
+        }
         // lines of moving air, and what it tears loose: blades of grass, petals
         const n = 150 * dt * (0.3 + 0.7 * fade) * (g.wide / 4.5);
         for (let q = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); q > 0; q--) { const s = rnd(g.wide), back = 9 * Math.random(), up = Math.random(); fx.spawn({ kind: 5, x: g.x - g.dz * s - g.dx * back, y: y + 0.25 + 3.2 * up * up, z: g.z + g.dx * s - g.dz * back, vx: g.dx * g.speed * 1.15, vy: rnd(1.2), vz: g.dz * g.speed * 1.15, life: 0.35 + 0.3 * Math.random(), size: [0.03, 0.03], colour: [0.94, 1, 0.97], alpha: 0.5, rot: 55 + 70 * Math.random() }); }
@@ -332,7 +385,7 @@ export function createSpells({ world, air, fx, fire, staff, beam, ruin, blast, h
           g.hit.add(t); tree.shake = 1; world.treeChanged(tree); heard?.('treeShake', { x: tree.x, z: tree.z });
           for (let q = 0; q < 130; q++) { const [x, cy, z, r] = tree.clumps[Math.floor(Math.random() * tree.clumps.length)]; fx.spawn({ kind: 4, x: x + rnd(r), y: cy + rnd(r * 0.6), z: z + rnd(r), vx: g.dx * (8 + 10 * Math.random()) + rnd(3), vy: 1 + 3 * Math.random(), vz: g.dz * (8 + 10 * Math.random()) + rnd(3), life: 1.6 + 1.4 * Math.random(), size: [0.13, 0.13], colour: tree.frost > 0.5 ? [0.85, 0.94, 1] : [0.3 + 0.3 * Math.random(), 0.62, 0.12], grav: -3.5, drag: 0.7, rot: Math.random() * 6.283, spin: rnd(9) }); }
         }
-        fire.fan(g.x, g.z, g.dx, g.dz, g.wide);
+        if (g.combo !== 'blizzard') fire.fan(g.x, g.z, g.dx, g.dz, g.wide);
         ruin?.push(g.x, g.z, g.dx, g.dz, g.wide, 20 * fade, dt);
         ruin?.gust(g.x, g.z, g.dx, g.dz, g.wide, (g.wide - 4.5) / 4.5);
         blowing = { g, fade };

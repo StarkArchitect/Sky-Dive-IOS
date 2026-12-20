@@ -1,8 +1,14 @@
 # Sky Dive Web — Small Magic sandbox
 
-**Current web release: v1.1.3** — build-checked before release
+**Current web release: v1.2.0** — build-checked before release
 
 Responsive browser port based on the MIT-licensed Small Magic v2.2.1 source. Target platforms: iOS, Android, Windows, macOS and desktop browsers with WebGL 2 support.
+
+## v1.2.0 update
+
+- Added two location-aware elemental spell combos. Fire followed by Wind through the recent fire patch creates a Firestorm that rekindles grass along the gust; Frost followed by Wind through the recent frozen patch creates a Blizzard that freezes the meadow and nearby trees while quenching flames.
+- Combo patches must intersect the Wind gust's forward path and expire after a short window.
+- Added clear on-screen combo notifications.
 
 ## v1.1.3 update
 
@@ -29,6 +35,8 @@ Responsive browser port based on the MIT-licensed Small Magic v2.2.1 source. Tar
 **Desktop:** WASD to move, mouse to look, left-click to cast, 1–9 or the mouse wheel to change spells, Space to jump, Shift to dash, R to restore the meadow, V to change view, P to pause.
 
 **Touch:** left virtual joystick to steer, hold FORWARD to move ahead, and hold SPRINT to run faster. Forward and Sprint can be held with separate fingers while steering. Drag the right side of the screen to look, and use CAST / JUMP / DASH / SPELL / RESTORE. The top toolbar includes Pause, graphics quality, fullscreen, and control visibility.
+
+**Elemental combos:** cast Fire, then select Wind and release it through the recent fire burst to create a Firestorm. Cast Frost, then send Wind through the frozen patch to create a Blizzard. The combo only triggers when the affected patch lies in the gust's forward path and the elemental charge is still fresh.
 
 **Optional hand camera:** choose ENABLE HAND CAMERA and grant browser permission. Pinch thumb and index to cast; move the palm to aim; open palm selects the next spell; make a fist for the previous spell; two fingers change view; thumbs-up jumps. Camera access is never requested before the player chooses it. Video frames are processed in the browser; this project does not upload or record them. The camera is stopped when the game is paused or the page is backgrounded.
 
