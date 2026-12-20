@@ -26,6 +26,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node --check src/web-controls.js
+      - run: node --check src/input.js
+      - run: node tools/test-touch-sprint.mjs
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
