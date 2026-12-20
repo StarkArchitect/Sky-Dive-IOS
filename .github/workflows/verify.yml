@@ -1,0 +1,32 @@
+name: Verify Sky Dive Web
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "build.mjs"
+      - "vite.config.mjs"
+      - ".github/workflows/verify.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --check src/web-controls.js
+      - run: node --check src/main.js
+      - run: node --check public/sw.js
+      - run: npm run build
+      - name: Verify generated offline precache
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const sw=fs.readFileSync('dist/sw.js','utf8'); const match=sw.match(/const PRECACHE_ASSETS = (\[[\s\S]*?\]);/); if(!match) throw new Error('Precache list was not generated'); const list=JSON.parse(match[1]); if(list.length < 10) throw new Error('Production precache is unexpectedly small: '+list.length); console.log('Precached production files:',list.length);"
