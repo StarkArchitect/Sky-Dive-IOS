@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 — Smart performance and graphics management
+
+- Added device-aware Auto quality with sustained-frame-time monitoring and safe adaptive render scaling.
+- Added High, Balanced, Performance, Battery and Custom resolution modes.
+- Added a live graphics panel with FPS, frame time, render resolution, particle count and device profile.
+- Added preset-specific particle emission budgets while leaving gameplay and world simulation unchanged.
+- Kept quality choices and custom resolution across launches; versioned PWA cache refreshes installed copies.
+
+
 ## 1.2.0 — Elemental combos
 
 - Added Firestorm: Wind can carry a recent Fire burst forward, igniting burnable meadow along its path.
