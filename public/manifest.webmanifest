@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Sky Dive Web — Small Magic Sandbox",
+  "short_name": "Sky Dive",
+  "description": "A magical 3D meadow sandbox with elemental spells.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#150f29",
+  "theme_color": "#150f29",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
