@@ -1,5 +1,7 @@
 name: Deploy Sky Dive Web to GitHub Pages
 on:
+  push:
+    branches: [main]
   pull_request:
     types: [closed]
   workflow_dispatch:
