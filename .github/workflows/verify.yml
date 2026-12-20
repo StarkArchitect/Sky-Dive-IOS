@@ -34,7 +34,7 @@ jobs:
           for (const [ok, message] of [
             [ui.includes('class="sky-stick"') && css.includes('.sky-stick'), 'Movement joystick markup/styles do not match'],
             [ui.includes('data-move="forward"') && ui.includes('const updateMovement'), 'Dedicated forward control is missing'],
-            [input.includes('if(w.moveActive)') && input.includes('moveY:w.moveY'), 'Touch movement is not connected to game input'],
+            [input.includes('if(w.moveActive)') && input.includes('y:w.moveY'), 'Touch movement is not connected to game input'],
           ]) if (!ok) throw new Error(message);
           console.log('Mobile joystick and forward hold controls are wired.');
           NODE
