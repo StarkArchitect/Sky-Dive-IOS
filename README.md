@@ -1,6 +1,6 @@
 # Sky Dive Web — Small Magic sandbox
 
-**Current web release: v1.1.0**
+**Current web release: v1.1.0** — build-checked before release
 
 Responsive browser port based on the MIT-licensed Small Magic v2.2.1 source. Target platforms: iOS, Android, Windows, macOS and desktop browsers with WebGL 2 support.
 
