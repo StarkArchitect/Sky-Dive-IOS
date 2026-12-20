@@ -24,6 +24,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node --check src/web-controls.js
+      - run: node --check src/input.js
       - name: Verify mobile movement controls
         run: |
           node --input-type=module <<'NODE'
@@ -34,6 +35,8 @@ jobs:
           for (const [ok, message] of [
             [ui.includes('class="sky-stick"') && css.includes('.sky-stick'), 'Movement joystick markup/styles do not match'],
             [ui.includes('data-move="forward"') && ui.includes('const updateMovement'), 'Dedicated forward control is missing'],
+            [ui.includes('data-move="sprint"') && ui.includes('const pressSprint') && ui.includes('state.sprintHeld = true'), 'Dedicated hold-to-sprint control is missing'],
+            [input.includes('sprintHeld:false') && input.includes('if(w.sprintHeld)s.sprint=true;'), 'Touch sprint is not connected to player movement'],
             [input.includes('if(w.moveActive)') && input.includes('y:w.moveY'), 'Touch movement is not connected to game input'],
           ]) if (!ok) throw new Error(message);
           console.log('Mobile joystick and forward hold controls are wired.');
