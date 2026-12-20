@@ -28,6 +28,10 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
       '</div>' +
     '</div>' +
     '<div class="sky-toast" role="status" aria-live="polite"></div>';
+  const cssLink = document.createElement('link');
+  cssLink.rel = 'stylesheet';
+  cssLink.href = './sky-controls.css';
+  document.head.append(cssLink);
   document.body.append(root);
 
   const toast = root.querySelector('.sky-toast');
@@ -373,7 +377,7 @@ export function createWebControls({ input, canvas, renderer, onPause = () => {} 
       clearTimeout(toastTimer);
       observer.disconnect();
       document.removeEventListener('fullscreenchange', syncFullscreen);
-      css.remove();
+      cssLink.remove();
       root.remove();
     },
   };
