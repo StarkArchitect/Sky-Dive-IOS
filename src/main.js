@@ -472,6 +472,7 @@ if (!capture) {
     if (!begun || testing || v === paused || (v && net?.playing)) return;
     paused = v;
     webControls.setPaused(v);
+    if (v) webControls.stopCamera();
     if (menu) { menuUp = v; sound?.dull(v); if (v) page('pause'); else shut(); } else pauseEl.hidden = !v;
     if (v) { spells?.release(); padCast = false; }
     run();
