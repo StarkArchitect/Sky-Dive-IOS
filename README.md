@@ -1,8 +1,17 @@
 # Sky Dive Web — Small Magic sandbox
 
-**Current web release: v1.2.0** — build-checked before release
+**Current web release: v1.3.0** — build-checked before release
 
 Responsive browser port based on the MIT-licensed Small Magic v2.2.1 source. Target platforms: iOS, Android, Windows, macOS and desktop browsers with WebGL 2 support.
+
+## v1.3.0 update
+
+- Replaced the old three-step quality cycle with a Graphics & Performance panel.
+- Added device-aware Auto quality with frame-time monitoring and hysteresis-based dynamic render scaling.
+- Added High, Balanced, Performance, Battery and Custom render-scale modes, remembered on the device.
+- Added live FPS, frame-time, render-resolution, particle-count and device-profile readouts.
+- Added adaptive particle emission budgets that reduce transient visual effects in Performance and Battery modes without changing spell or world simulation.
+- Versioned the service-worker cache as v1.3.0 so installed browser-app copies fetch the updated quality manager.
 
 ## v1.2.0 update
 
@@ -34,7 +43,7 @@ Responsive browser port based on the MIT-licensed Small Magic v2.2.1 source. Tar
 
 **Desktop:** WASD to move, mouse to look, left-click to cast, 1–9 or the mouse wheel to change spells, Space to jump, Shift to dash, R to restore the meadow, V to change view, P to pause.
 
-**Touch:** left virtual joystick to steer, hold FORWARD to move ahead, and hold SPRINT to run faster. Forward and Sprint can be held with separate fingers while steering. Drag the right side of the screen to look, and use CAST / JUMP / DASH / SPELL / RESTORE. The top toolbar includes Pause, graphics quality, fullscreen, and control visibility.
+**Touch:** left virtual joystick to steer, hold FORWARD to move ahead, and hold SPRINT to run faster. Forward and Sprint can be held with separate fingers while steering. Drag the right side of the screen to look, and use CAST / JUMP / DASH / SPELL / RESTORE. The top toolbar includes Pause, a Graphics & Performance panel, fullscreen, and control visibility. The quality panel reports live FPS, frame time, render resolution and active particles; Auto can lower or gradually restore resolution based on sustained frame pacing.
 
 **Elemental combos:** cast Fire, then select Wind and release it through the recent fire burst to create a Firestorm. Cast Frost, then send Wind through the frozen patch to create a Blizzard. The combo only triggers when the affected patch lies in the gust's forward path and the elemental charge is still fresh.
 
