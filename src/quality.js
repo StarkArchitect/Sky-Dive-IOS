@@ -124,7 +124,7 @@ export function createQualityManager({ renderer, onResize = () => {}, disabled =
     notify();
   };
   const setScale = percent => {
-    if (disabled) return;
+    if (disabled || !Number.isFinite(Number(percent))) return;
     mode = 'custom';
     slowMs = fastMs = 0;
     const requested = clamp(Number(percent) / 100, minRatio, profile.maxRatio);
