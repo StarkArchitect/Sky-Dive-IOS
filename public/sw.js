@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'sky-dive-web-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.1.0';
+const CACHE_NAME = CACHE_PREFIX + 'v__APP_VERSION__';
 const SCOPE = new URL(self.registration.scope);
 // Filled by build.mjs with every file emitted into dist/ (except this worker itself).
 const PRECACHE_ASSETS = [];
