@@ -241,6 +241,7 @@ const livingWorld = !duelling && !capture ? createLivingWorld({
 toggleWorldEvents = () => livingWorld?.toggle() ?? false;
 triggerWorldSurge = () => {
   if (!livingWorld || paused || !begun || deaf || duelling) return false;
+  if (time.phase !== 'idle') { webControls.notify('Let time return to normal before triggering a world event.'); return false; }
   return livingWorld.trigger();
 };
 
