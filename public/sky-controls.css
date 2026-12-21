@@ -40,6 +40,13 @@
   gap: 10px;
   pointer-events: none;
 }
+.sky-toolbar-brand {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 7px;
+  pointer-events: none;
+}
 .sky-version {
   flex: 0 0 auto;
   margin-top: 8px;
@@ -54,6 +61,30 @@
   pointer-events: auto;
 }
 .sky-version b { color: #f4d69a; font-weight: 500; }
+.sky-fps-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-height: 29px;
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1px solid rgba(126,223,174,.36);
+  border-radius: 9px;
+  background: rgba(9,25,22,.82);
+  color: #baf6d0;
+  font: 700 11px/1 system-ui,sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .03em;
+  text-shadow: 0 1px 5px #000;
+  box-shadow: 0 2px 10px #0005;
+  pointer-events: none;
+}
+.sky-fps-badge small {
+  color: rgba(205,245,221,.72);
+  font-size: 7px;
+  letter-spacing: .1em;
+}
 .sky-toolbar-actions {
   display: flex;
   flex-wrap: wrap;
@@ -489,4 +520,37 @@
     font-size: 7px;
     letter-spacing: .03em;
   }
+}
+
+
+/* Living World buttons and the always-visible live FPS chip. */
+#sky-web-controls .sky-toolbar-actions [data-ui="world"] {
+  border-color: rgba(130,205,174,.4);
+  color: #c9f2da;
+}
+#sky-web-controls .sky-toolbar-actions [data-ui="world"][aria-pressed="false"] {
+  border-color: rgba(220,170,130,.36);
+  color: #e8c7ae;
+  background: rgba(42,24,25,.82);
+}
+#sky-web-controls .sky-chaos {
+  min-width: 56px;
+  border-color: rgba(138,232,175,.78);
+  color: #d9ffe4;
+  background: linear-gradient(180deg,rgba(42,111,81,.98),rgba(17,39,44,.98));
+  box-shadow: 0 0 13px rgba(80,220,145,.14),0 4px 16px #0008;
+  letter-spacing: .05em;
+}
+#sky-web-controls .sky-chaos:active,
+#sky-web-controls .sky-chaos.active {
+  border-color: #e6ffe9;
+  background: linear-gradient(180deg,#4dbe80,#23475a);
+  box-shadow: 0 0 18px rgba(80,220,145,.35),inset 0 0 0 1px rgba(235,255,239,.2);
+}
+@media (max-width:560px) {
+  .sky-toolbar-brand { gap: 5px; }
+  .sky-version { padding: 6px 6px; font-size: 7px; letter-spacing: .08em; }
+  .sky-fps-badge { min-height: 27px; padding: 5px 6px; font-size: 10px; }
+  .sky-fps-badge small { font-size: 6px; }
+  #sky-web-controls .sky-chaos { min-width: 44px; padding: 0 4px; font-size: 7px; }
 }
