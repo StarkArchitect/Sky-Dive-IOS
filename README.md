@@ -1,8 +1,18 @@
 # Sky Dive Web — Small Magic sandbox
 
-**Current web release: v1.3.0** — build-checked before release
+**Current web release: v1.4.0** — build-checked before release
 
 Responsive browser port based on the MIT-licensed Small Magic v2.2.1 source. Target platforms: iOS, Android, Windows, macOS and desktop browsers with WebGL 2 support.
+
+## v1.4.0 update
+
+- Added Rift Skyfall, a sandbox-only world event summoned with the RIFT touch button or K key.
+- Opens a rotating sky rift, then rains nine meteors into marked impact zones before a much larger Titan meteor crashes into the centre.
+- Ground warning rings appear before each impact so players can dodge.
+- Regular impacts scorch the meadow and kindle nearby trees; the final Titan strike hits the building physics and can break nearby structures.
+- Impacts create shockwaves, camera shake, fire, smoke and knockback when the player is too close.
+- The event follows the world clock, has a recharge period, and is reset when restoring the meadow.
+- Time rewind is temporarily unavailable while the rift is active so it cannot rewind the terrain without rewinding the meteor sequence.
 
 ## v1.3.0 update
 
@@ -41,9 +51,11 @@ Responsive browser port based on the MIT-licensed Small Magic v2.2.1 source. Tar
 
 ## Controls
 
-**Desktop:** WASD to move, mouse to look, left-click to cast, 1–9 or the mouse wheel to change spells, Space to jump, Shift to dash, R to restore the meadow, V to change view, P to pause.
+**Desktop:** WASD to move, mouse to look, left-click to cast, 1–9 or the mouse wheel to change spells, Space to jump, Shift to dash, K to summon Rift Skyfall, R to restore the meadow, V to change view, P to pause.
 
-**Touch:** left virtual joystick to steer, hold FORWARD to move ahead, and hold SPRINT to run faster. Forward and Sprint can be held with separate fingers while steering. Drag the right side of the screen to look, and use CAST / JUMP / DASH / SPELL / RESTORE. The top toolbar includes Pause, a Graphics & Performance panel, fullscreen, and control visibility. The quality panel reports live FPS, frame time, render resolution and active particles; Auto can lower or gradually restore resolution based on sustained frame pacing.
+**Touch:** left virtual joystick to steer, hold FORWARD to move ahead, and hold SPRINT to run faster. Forward and Sprint can be held with separate fingers while steering. Drag the right side of the screen to look, and use CAST / JUMP / DASH / SPELL / RESTORE. Tap **RIFT** to summon the meteor storm. The top toolbar includes Pause, a Graphics & Performance panel, fullscreen, and control visibility. The quality panel reports live FPS, frame time, render resolution and active particles; Auto can lower or gradually restore resolution based on sustained frame pacing.
+
+**Rift Skyfall:** use K on desktop or the RIFT touch button in the sandbox. A sky portal opens, nine marked meteor strikes rain down, then a Titan meteor hits the centre. Watch the ground warning rings and keep moving. Regular impacts scorch the meadow and kindle trees; the final impact can smash nearby buildings. The rift recharges after use. Time rewind is locked while the event is active.
 
 **Elemental combos:** cast Fire, then select Wind and release it through the recent fire burst to create a Firestorm. Cast Frost, then send Wind through the frozen patch to create a Blizzard. The combo only triggers when the affected patch lies in the gust's forward path and the elemental charge is still fresh.
 
