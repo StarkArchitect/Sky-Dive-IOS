@@ -32,6 +32,9 @@ jobs:
       - run: node --check src/skyfall-plan.js
       - run: node --check src/skyfall.js
       - run: node tools/test-skyfall-plan.mjs
+      - run: node --check src/living-world-plan.js
+      - run: node --check src/living-world.js
+      - run: node tools/test-living-world-plan.mjs
       - run: node --check src/main.js
       - run: node tools/test-quality-manager.mjs
       - run: node tools/test-elemental-combos.mjs
@@ -43,10 +46,16 @@ jobs:
           const ui = fs.readFileSync('src/web-controls.js', 'utf8');
           const main = fs.readFileSync('src/main.js', 'utf8');
           const skyfall = fs.readFileSync('src/skyfall.js', 'utf8');
+          const living = fs.readFileSync('src/living-world.js', 'utf8');
+          const uiCss = fs.readFileSync('public/sky-controls.css', 'utf8');
+          const quality = fs.readFileSync('src/quality.js', 'utf8');
           if (!ui.includes('data-a="skyfall"') || !ui.includes('onSkyfall')) throw new Error('RIFT touch trigger is missing');
           if (!main.includes("event.code === 'KeyK'") || !main.includes('skyfall?.update(dt * pace)')) throw new Error('Sandbox keyboard or world-loop wiring is missing');
           if (!skyfall.includes('fire.scorch') || !skyfall.includes('ruin?.blast') || !skyfall.includes('TITAN IMPACT')) throw new Error('Meteor impact or Titan finale is missing');
-          console.log('Rift Skyfall touch trigger, keyboard, and impacts verified.');
+          if (!ui.includes('data-fps-overlay') || !quality.includes('estimateFps')) throw new Error('Live FPS badge or measured FPS counter is missing');
+          if (!ui.includes('data-ui="world"') || !ui.includes('data-a="chaos"') || !main.includes("event.code === 'KeyJ'")) throw new Error('Living World controls are missing');
+          if (!living.includes('lightning()') || !living.includes('fire.fan') || !living.includes('fire.regrow')) throw new Error('Living World weather/hazard events are incomplete');
+          console.log('Skyfall, live FPS and Living World controls/behaviours verified.');
           NODE
       - run: npm run build
       - name: Verify release-specific PWA cache
