@@ -1,4 +1,4 @@
-export function createWebControls({ input, canvas, renderer, quality, onPause = () => {} }) {
+export function createWebControls({ input, canvas, renderer, quality, onPause = () => {}, onSkyfall = () => {}, enableSkyfall = true }) {
   const state = input.web;
   let releaseTouchMovement = () => {};
   const touch = Boolean(navigator.maxTouchPoints || matchMedia('(pointer: coarse)').matches);
@@ -53,7 +53,7 @@ export function createWebControls({ input, canvas, renderer, quality, onPause = 
       '<div class="actions">' +
         '<div><button data-a="prev" type="button">− SPELL</button><button data-a="next" type="button">+ SPELL</button><button data-a="reset" type="button">RESTORE</button></div>' +
         '<div class="big"><button data-a="jump" type="button">JUMP</button><button data-a="dash" type="button">DASH</button><button data-a="cast" class="cast" type="button">CAST</button></div>' +
-        '<div><button data-a="view" type="button">VIEW</button><small>Drag the right side to look</small></div>' +
+        '<div><button data-a="view" type="button">VIEW</button><button data-a="skyfall" class="sky-rift" type="button">✦ RIFT</button><small>Drag the right side to look</small></div>' +
       '</div>' +
     '</div>' +
     '<div class="sky-toast" role="status" aria-live="polite"></div>';
@@ -187,6 +187,8 @@ export function createWebControls({ input, canvas, renderer, quality, onPause = 
   });
 
   const touchRoot = root.querySelector('.sky-touch');
+  const skyfallButton = root.querySelector('[data-a="skyfall"]');
+  skyfallButton.hidden = !enableSkyfall;
   root.classList.toggle('touch-mode', touch);
   if (!touch) touchRoot.style.display = 'none';
 
@@ -337,6 +339,7 @@ export function createWebControls({ input, canvas, renderer, quality, onPause = 
       if (action === 'next') state.spell++;
       if (action === 'reset') state.reset = true;
       if (action === 'view') state.viewPressed = true;
+      if (action === 'skyfall' && enableSkyfall) onSkyfall();
     };
     const up = () => {
       button.classList.remove('active');
