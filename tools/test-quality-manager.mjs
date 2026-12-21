@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { deviceProfile, nextAdaptiveScale } from '../src/quality.js';
+import { deviceProfile, nextAdaptiveScale, estimateFps } from '../src/quality.js';
 
 const low = deviceProfile({ dpr: 3, deviceMemory: 2, cores: 4, mobile: true });
 assert.equal(low.tier, 'constrained');
@@ -35,4 +35,11 @@ assert.equal(
   'adaptive resolution must respect its minimum floor',
 );
 
-console.log('Device profiling and adaptive render-scale tests passed.');
+assert.equal(estimateFps(30, 500), 60, '30 rendered frames over 500 ms should report 60 FPS');
+assert.equal(estimateFps(24, 500), 48, 'the FPS display must follow actual frame count');
+assert.equal(estimateFps(1, 200), 5, 'slow frame rates must remain measurable');
+assert.equal(estimateFps(1000, 500), 240, 'the readout must cap impossible display values');
+assert.equal(estimateFps(0, 500), 0, 'no rendered frames should be shown as unavailable');
+assert.equal(estimateFps(30, 0), 0, 'an invalid time window must be rejected');
+
+console.log('Device profiling, adaptive render-scale and real FPS measurement tests passed.');
