@@ -30,6 +30,9 @@ jobs:
       - run: node --check src/skyfall-plan.js
       - run: node --check src/skyfall.js
       - run: node tools/test-skyfall-plan.mjs
+      - run: node --check src/living-world-plan.js
+      - run: node --check src/living-world.js
+      - run: node tools/test-living-world-plan.mjs
       - run: node tools/test-quality-manager.mjs
       - run: node tools/test-elemental-combos.mjs
       - run: node tools/test-touch-sprint.mjs
@@ -45,6 +48,9 @@ jobs:
           const manager = fs.readFileSync('src/quality.js', 'utf8');
           const skyfall = fs.readFileSync('src/skyfall.js', 'utf8');
           const plan = fs.readFileSync('src/skyfall-plan.js', 'utf8');
+          const living = fs.readFileSync('src/living-world.js', 'utf8');
+          const livingPlan = fs.readFileSync('src/living-world-plan.js', 'utf8');
+          const meadow = fs.readFileSync('src/meadow/world.js', 'utf8');
           for (const [ok, message] of [
             [ui.includes('class="sky-stick"') && css.includes('.sky-stick'), 'Movement joystick markup/styles do not match'],
             [ui.includes('data-move="forward"') && ui.includes('const updateMovement'), 'Dedicated forward control is missing'],
@@ -56,6 +62,13 @@ jobs:
             [main.includes("event.code === 'KeyK'") && main.includes('skyfall?.update(dt * pace)') && main.includes('skyfall?.reset()'), 'Rift Skyfall is not wired to the sandbox loop, keyboard and restore control'],
             [skyfall.includes('TITAN IMPACT') && skyfall.includes('fire.scorch') && skyfall.includes('ruin?.blast'), 'Meteor impacts or Titan finale are missing'],
             [plan.includes('SKYFALL_METEORS = 9') && plan.includes('final: true'), 'Nine-meteor and Titan strike plan is missing'],
+            [ui.includes('data-fps-overlay') && ui.includes('quality.onStats(renderQuality)'), 'Always-visible live FPS badge is missing'],
+            [manager.includes('estimateFps') && manager.includes('currentFps'), 'Measured FPS calculation is missing'],
+            [ui.includes('data-ui="world"') && ui.includes('data-a="chaos"'), 'Living World toggle or manual CHAOS control is missing'],
+            [main.includes("event.code === 'KeyJ'") && main.includes('livingWorld?.update(dt * pace)'), 'Living World keyboard and simulation hooks are missing'],
+            [living.includes('storm') && living.includes('wind') && living.includes('quake') && living.includes('bloom') && living.includes('fire.fan') && living.includes('lightning()'), 'Living World event types or behaviours are missing'],
+            [livingPlan.includes('chooseWorldEvent') && livingPlan.includes('nextWorldEventDelay'), 'Living World event scheduler is missing'],
+            [meadow.includes('setWeather(value)') && meadow.includes('uStorm'), 'Storm weather tint is not connected to the meadow sky'],
             [input.includes('sprintHeld:false') && input.includes('if(w.sprintHeld)s.sprint=true;'), 'Touch sprint is not connected to player movement'],
             [input.includes('if(w.moveActive)') && input.includes('y:w.moveY'), 'Touch movement is not connected to game input'],
           ]) if (!ok) throw new Error(message);
