@@ -128,6 +128,7 @@ export function createWebControls({ input, canvas, renderer, quality, onPause = 
 
   worldButton.hidden = !enableWorldEvents;
   chaosButton.hidden = !enableWorldEvents;
+  worldButton.setAttribute('aria-pressed', String(enableWorldEvents));
   worldButton.addEventListener('click', () => {
     const enabled = Boolean(onWorldToggle());
     worldButton.textContent = 'WORLD: ' + (enabled ? 'ON' : 'OFF');
