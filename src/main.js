@@ -42,6 +42,7 @@ import { createCleave } from './cleave.js';
 import { createGiant } from './giant.js';
 import { createQualityManager } from './quality.js';
 import { createSkyfall } from './skyfall.js';
+import { createLivingWorld } from './living-world.js';
 
 const q = new URLSearchParams(location.search);
 const capture = q.has('capture'), testing = q.has('patch-test');
@@ -151,12 +152,15 @@ scene.add(fx.group);
 // Graphics quality owns the renderer's drawing scale and the particle emission budget.
 const quality = createQualityManager({ renderer, onResize: () => { for (const fit of fitting) fit(); }, disabled: capture });
 quality.onChange(({ effects }) => fx.setQuality(effects));
-let toggleWebPause = () => {}, triggerSkyfall = () => {};
+let toggleWebPause = () => {}, triggerSkyfall = () => {}, toggleWorldEvents = () => false, triggerWorldSurge = () => false;
 const webControls = createWebControls({
   input, canvas: renderer.domElement, renderer, quality,
   onPause: () => toggleWebPause(),
   onSkyfall: () => triggerSkyfall(),
   enableSkyfall: !duelling,
+  onWorldToggle: () => toggleWorldEvents(),
+  onWorldSurge: () => triggerWorldSurge(),
+  enableWorldEvents: !duelling,
 });
 // things to break: what is built in the meadow, standing on Patch's destruction physics. Where there is no WebGPU, none.
 // (They are raised before the fire is made: nothing grows through their paving, so nothing burns there.)
@@ -226,10 +230,28 @@ time.hold = (down, dt, feet, tip) => {
   warnedTimeInRift = false;
   timeHold(down, dt, feet, tip);
 };
+const livingWorld = !duelling && !capture ? createLivingWorld({
+  world, air, fire, fx, ruin, scene, walker,
+  onNotify: (message) => webControls.notify(message),
+  onSound: (p, intensity, kind) => {
+    if (kind === 'lightning' || kind === 'storm-start' || kind === 'quake') sound?.cue('fireBurst', { p, big: Math.min(1, intensity), water: false });
+    else if (kind === 'wind') sound?.cue('windThrow', { charge: Math.min(1, intensity) });
+  },
+}) : null;
+toggleWorldEvents = () => livingWorld?.toggle() ?? false;
+triggerWorldSurge = () => {
+  if (!livingWorld || paused || !begun || deaf || duelling) return false;
+  return livingWorld.trigger();
+};
+
 if (!capture) addEventListener('keydown', (event) => {
   if (event.code === 'KeyK' && !event.repeat && begun && !paused && !deaf && !duelling) {
     event.preventDefault();
     triggerSkyfall();
+  }
+  if (event.code === 'KeyJ' && !event.repeat && begun && !paused && !deaf && !duelling) {
+    event.preventDefault();
+    triggerWorldSurge();
   }
 });
 
@@ -257,6 +279,7 @@ function resetMeadow() {
   if (resetTip) { resetTip.classList.add('done'); setTimeout(() => resetTip.classList.remove('done'), 450); }
   spells.reset();
   skyfall?.reset();
+  livingWorld?.reset();
   time.forget();
   // (the ground first, filled where it was dug: then what stands on it is put back)
   world.unbare(0);
@@ -354,10 +377,12 @@ function tick(dt) {
   // (the giant: the eye is taken back and up behind him, so that he, they and what he strikes are all in it)
   const wide = !free && giant ? giant.view.k : 0;
   if (wide > 0) { camera.updateMatrixWorld(true); wideQ.setFromRotationMatrix(wideM.lookAt(giant.view.eye, giant.view.target, camera.up)); camera.position.lerp(giant.view.eye, wide); camera.quaternion.slerp(wideQ, wide); }
+  // Random world events follow the world clock, not the real-time UI clock.
+  livingWorld?.update(dt * pace);
   // Rift meteors obey the world's clock and update before the camera's impact shake.
   skyfall?.update(dt * pace);
   // (and shakes the eye)
-  if (blast.shake + hole.shake + twister.shake + (skyfall?.shake ?? 0) + (duel?.shake ?? 0) + (cleave?.shake ?? 0) + (giant?.shake ?? 0) > 0.002) { const s = blast.shake + hole.shake + twister.shake * 0.5 + (skyfall?.shake ?? 0) * 0.85 + (duel?.shake ?? 0) + (cleave?.shake ?? 0) * 0.8 + (giant?.shake ?? 0) * 0.6; shaking += dt; camera.rotateX(Math.sin(shaking * 61) * Math.sin(shaking * 37 + 1) * 0.03 * s); camera.rotateY(Math.sin(shaking * 53 + 2) * Math.sin(shaking * 29) * 0.03 * s); camera.rotateZ(Math.sin(shaking * 47 + 4) * 0.018 * s); }
+  if (blast.shake + hole.shake + twister.shake + (skyfall?.shake ?? 0) + (livingWorld?.shake ?? 0) + (duel?.shake ?? 0) + (cleave?.shake ?? 0) + (giant?.shake ?? 0) > 0.002) { const s = blast.shake + hole.shake + twister.shake * 0.5 + (skyfall?.shake ?? 0) * 0.85 + (livingWorld?.shake ?? 0) * 0.75 + (duel?.shake ?? 0) + (cleave?.shake ?? 0) * 0.8 + (giant?.shake ?? 0) * 0.6; shaking += dt; camera.rotateX(Math.sin(shaking * 61) * Math.sin(shaking * 37 + 1) * 0.03 * s); camera.rotateY(Math.sin(shaking * 53 + 2) * Math.sin(shaking * 29) * 0.03 * s); camera.rotateZ(Math.sin(shaking * 47 + 4) * 0.018 * s); }
   // (and the Cleave's blows)
   if (cleave && (cleave.jolt.x || cleave.jolt.y || cleave.jolt.z)) { camera.rotateX(cleave.jolt.x); camera.rotateY(cleave.jolt.y); camera.rotateZ(cleave.jolt.z); }
   camera.updateMatrixWorld(true);
@@ -394,7 +419,7 @@ function tick(dt) {
   if (time.dark > Math.max(twister.dark, hole.dark, blast.dark)) { post.doom = time.dark; const c = time.tint; post.doomTint(c[0], c[1], c[2], c[3]); }
   else if (twister.dark > hole.dark && twister.dark > blast.dark) { post.doom = twister.dark; post.doomTint(0.2 + 0.3 * twister.fire, 0.25 - 0.08 * twister.fire, 0.34 - 0.24 * twister.fire, 0.3); }
   else if (hole.dark > blast.dark) { post.doom = hole.dark; const g = hole.gone; post.doomTint(0.07 * (1 - g), 0.035 * (1 - g), 0.3 * (1 - 0.9 * g), 0.22 * (1 - g)); } else { post.doom = blast.dark; post.doomTint(0.5, 0.06, 0.05); }
-  post.ink = blast.ink !== 0 ? blast.ink : time.ink; post.wave = time.wave; post.rewind = time.streak; post.white = Math.max(blast.white, hole.white, twister.white, skyfall?.white ?? 0, time.white, duel?.white ?? 0); post.blaze = blast.blaze * (1 - 0.88 * time.on);
+  post.ink = blast.ink !== 0 ? blast.ink : time.ink; post.wave = time.wave; post.rewind = time.streak; post.white = Math.max(blast.white, hole.white, twister.white, skyfall?.white ?? 0, livingWorld?.white ?? 0, time.white, duel?.white ?? 0); post.blaze = blast.blaze * (1 - 0.88 * time.on);
   if (time.shockP > 0) post.shock(camera, time.centre, time.shockR, time.shockP);
   else if (hole.shockP > 0) post.shock(camera, hole.centre, hole.shockR, hole.shockP);
   else if ((skyfall?.shockP ?? 0) > 0) post.shock(camera, skyfall.centre, skyfall.shockR, skyfall.shockP);
@@ -409,7 +434,7 @@ function tick(dt) {
 // (the measuring tools were written for a figure seen from behind: these are the same handles on one seen from within)
 const head = new THREE.Vector3();
 const lab = window.lab = {
-  giant, skyfall, THREE, camera, input, post, renderer, scene, timings, world, walker, clock, air, fx, fire, flames, spells, ruin, blast, hole, twister, time, wizard: other, me, drill, duel, net, set third(v) { third = Boolean(v); }, get third() { return third; }, way: world.way, heightAt: world.ground, ground: world.ground, counts: world.counts,
+  giant, skyfall, livingWorld, THREE, camera, input, post, renderer, scene, timings, world, walker, clock, air, fx, fire, flames, spells, ruin, blast, hole, twister, time, wizard: other, me, drill, duel, net, set third(v) { third = Boolean(v); }, get third() { return third; }, way: world.way, heightAt: world.ground, ground: world.ground, counts: world.counts,
   player: walker,
   follow: { get yaw() { return walker.yaw; }, set yaw(v) { walker.yaw = v; }, get pitch() { return walker.pitch; }, set pitch(v) { walker.pitch = v; }, want: 0, distance: 0, pivot: new THREE.Vector3() },
   doll: { man: { bones: { Head: { getWorldPosition: (v) => v.copy(walker.feet).setY(walker.feet.y + 1.66) } } } },
@@ -487,7 +512,7 @@ fitView();
 loaded = true;
 run();
 const hint = document.getElementById('hint');
-if (!duel && hint) hint.innerHTML += '<br><b>K</b> calls a Rift Skyfall · dodge the warning circles';
+if (!duel && hint) hint.innerHTML += '<br><b>K</b> calls a Rift Skyfall · dodge the warning circles<br><b>J</b> calls a random world event · toggle WORLD: ON/OFF for automatic events';
 if (capture) hint?.remove();
 if (sound && capture) await sound.ready;
 if (!capture) {
