@@ -29,10 +29,25 @@ jobs:
       - run: node --check src/input.js
       - run: node --check src/elemental-combos.js
       - run: node --check src/quality.js
+      - run: node --check src/skyfall-plan.js
+      - run: node --check src/skyfall.js
+      - run: node tools/test-skyfall-plan.mjs
       - run: node --check src/main.js
       - run: node tools/test-quality-manager.mjs
       - run: node tools/test-elemental-combos.mjs
       - run: node tools/test-touch-sprint.mjs
+      - name: Verify Rift Skyfall integration
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const ui = fs.readFileSync('src/web-controls.js', 'utf8');
+          const main = fs.readFileSync('src/main.js', 'utf8');
+          const skyfall = fs.readFileSync('src/skyfall.js', 'utf8');
+          if (!ui.includes('data-a="skyfall"') || !ui.includes('onSkyfall')) throw new Error('RIFT touch trigger is missing');
+          if (!main.includes("event.code === 'KeyK'") || !main.includes('skyfall?.update(dt * pace)')) throw new Error('Sandbox keyboard or world-loop wiring is missing');
+          if (!skyfall.includes('fire.scorch') || !skyfall.includes('ruin?.blast') || !skyfall.includes('TITAN IMPACT')) throw new Error('Meteor impact or Titan finale is missing');
+          console.log('Rift Skyfall touch trigger, keyboard, and impacts verified.');
+          NODE
       - run: npm run build
       - name: Verify release-specific PWA cache
         run: |

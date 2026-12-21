@@ -465,3 +465,28 @@
   .sky-quality-stats b { font-size: 10px; }
   #sky-web-controls .sky-quality-presets button { font-size: 7px; }
 }
+
+
+/* Rift Skyfall is a one-tap sandbox world event; visually distinct from ordinary spell controls. */
+#sky-web-controls .sky-rift {
+  min-width: 62px;
+  border-color: rgba(255,157,92,.82);
+  color: #ffe0b4;
+  background: linear-gradient(180deg,rgba(115,48,66,.98),rgba(35,17,47,.98));
+  box-shadow: 0 0 15px rgba(255,106,53,.16),0 4px 16px #0008;
+  letter-spacing: .07em;
+}
+#sky-web-controls .sky-rift:active,
+#sky-web-controls .sky-rift.active {
+  border-color: #fff0ce;
+  background: linear-gradient(180deg,#c76638,#633049);
+  box-shadow: 0 0 20px rgba(255,112,59,.42),inset 0 0 0 1px rgba(255,239,200,.24);
+}
+@media (max-width:560px) {
+  #sky-web-controls .sky-rift {
+    min-width: 47px;
+    padding: 0 5px;
+    font-size: 7px;
+    letter-spacing: .03em;
+  }
+}
