@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0 — Rift Skyfall world event
+
+- Added a summonable meteor storm to the sandbox: a sky rift opens, nine marked meteors fall, then a Titan meteor strikes the centre.
+- Added warning rings, falling meteor models, ember trails, impact shockwaves and camera shake.
+- Impacts scar and ignite the meadow; the Titan strike can shatter nearby structures and knock the player back.
+- Added the RIFT touch button and K keyboard shortcut; duels remain unaffected.
+- Added a cooldown and reset integration; time rewind is locked during the event to keep meteor timing and world history consistent.
+- Added regression tests for the meteor plan and event wiring.
+
+
 ## 1.3.0 — Smart performance and graphics management
 
 - Added device-aware Auto quality with sustained-frame-time monitoring and safe adaptive render scaling.
