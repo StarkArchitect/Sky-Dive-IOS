@@ -272,7 +272,7 @@ export function createLivingWorld({ world, air, fire, fx, ruin, scene, walker, o
           for (const patch of bloomPatches) {
             patch.t += dt;
             const pulse = 0.76 + Math.sin(elapsed * 3.1 + patch.phase) * 0.16;
-            patch.mesh.scale.setScalar(pulse + 0.12 * Math.sin(elapsed * 1.7));
+            patch.mesh.scale.setScalar(6.7 + 0.45 * Math.sin(elapsed * 1.7) + (pulse - 0.76) * 0.8);
             patch.mesh.material.opacity = 0.42 + pulse * 0.4;
             if (Math.random() < dt * 12) {
               const a = Math.random() * TAU, r = Math.random() * 6.5;
