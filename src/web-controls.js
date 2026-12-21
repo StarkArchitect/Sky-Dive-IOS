@@ -1,4 +1,4 @@
-export function createWebControls({ input, canvas, renderer, quality, onPause = () => {}, onSkyfall = () => {}, enableSkyfall = true }) {
+export function createWebControls({ input, canvas, renderer, quality, onPause = () => {}, onSkyfall = () => {}, enableSkyfall = true, onWorldToggle = () => true, onWorldSurge = () => {}, enableWorldEvents = true }) {
   const state = input.web;
   let releaseTouchMovement = () => {};
   const touch = Boolean(navigator.maxTouchPoints || matchMedia('(pointer: coarse)').matches);
@@ -7,10 +7,11 @@ export function createWebControls({ input, canvas, renderer, quality, onPause = 
   root.id = 'sky-web-controls';
   root.innerHTML =
     '<div class="sky-toolbar">' +
-      '<span class="sky-version">SKY DIVE <b>v' + appVersion + '</b></span>' +
+      '<div class="sky-toolbar-brand"><span class="sky-version">SKY DIVE <b>v' + appVersion + '</b></span><span class="sky-fps-badge" aria-live="off"><b data-fps-overlay>--</b><small>FPS</small></span></div>' +
       '<div class="sky-toolbar-actions">' +
         '<button data-ui="pause" type="button">PAUSE</button>' +
         '<button data-ui="quality" type="button">QUALITY: AUTO</button>' +
+        '<button data-ui="world" type="button">WORLD: ON</button>' +
         '<button data-ui="fullscreen" type="button">FULL SCREEN</button>' +
         '<button data-ui="install" type="button" hidden>INSTALL</button>' +
         '<button data-ui="hide" type="button">HIDE CONTROLS</button>' +
@@ -53,7 +54,7 @@ export function createWebControls({ input, canvas, renderer, quality, onPause = 
       '<div class="actions">' +
         '<div><button data-a="prev" type="button">− SPELL</button><button data-a="next" type="button">+ SPELL</button><button data-a="reset" type="button">RESTORE</button></div>' +
         '<div class="big"><button data-a="jump" type="button">JUMP</button><button data-a="dash" type="button">DASH</button><button data-a="cast" class="cast" type="button">CAST</button></div>' +
-        '<div><button data-a="view" type="button">VIEW</button><button data-a="skyfall" class="sky-rift" type="button">✦ RIFT</button><small>Drag the right side to look</small></div>' +
+        '<div><button data-a="view" type="button">VIEW</button><button data-a="skyfall" class="sky-rift" type="button">✦ RIFT</button><button data-a="chaos" class="sky-chaos" type="button">CHAOS</button><small>Drag the right side to look</small></div>' +
       '</div>' +
     '</div>' +
     '<div class="sky-toast" role="status" aria-live="polite"></div>';
@@ -74,6 +75,9 @@ export function createWebControls({ input, canvas, renderer, quality, onPause = 
   const fullscreenButton = toolbarButton('fullscreen');
   const installButton = toolbarButton('install');
   const hideButton = toolbarButton('hide');
+  const worldButton = toolbarButton('world');
+  const fpsOverlay = root.querySelector('[data-fps-overlay]');
+  const chaosButton = root.querySelector('[data-a="chaos"]');
   const qualityPanel = root.querySelector('.sky-quality-panel');
   const qualityClose = root.querySelector('[data-quality-close]');
   const qualityScale = root.querySelector('[data-quality-scale]');
@@ -83,7 +87,8 @@ export function createWebControls({ input, canvas, renderer, quality, onPause = 
 
   const renderQuality = stats => {
     qualityButton.textContent = 'QUALITY: ' + stats.label;
-    if (qualityStats.fps) qualityStats.fps.textContent = String(stats.fps);
+    if (qualityStats.fps) qualityStats.fps.textContent = stats.fps > 0 ? String(stats.fps) : '--';
+    if (fpsOverlay) fpsOverlay.textContent = stats.fps > 0 ? String(stats.fps) : '--';
     if (qualityStats.frame) qualityStats.frame.textContent = stats.frameMs.toFixed(1) + ' ms';
     if (qualityStats.resolution) qualityStats.resolution.textContent = stats.width + ' × ' + stats.height;
     if (qualityStats.particles) qualityStats.particles.textContent = stats.particles.toLocaleString();
@@ -120,6 +125,16 @@ export function createWebControls({ input, canvas, renderer, quality, onPause = 
   });
   quality.onStats(renderQuality);
   quality.onChange(renderQuality);
+
+  worldButton.hidden = !enableWorldEvents;
+  chaosButton.hidden = !enableWorldEvents;
+  worldButton.setAttribute('aria-pressed', String(enableWorldEvents));
+  worldButton.addEventListener('click', () => {
+    const enabled = Boolean(onWorldToggle());
+    worldButton.textContent = 'WORLD: ' + (enabled ? 'ON' : 'OFF');
+    worldButton.setAttribute('aria-pressed', String(enabled));
+    say(enabled ? 'Living World events enabled.' : 'Living World events paused.');
+  });
 
   // Pause is handed back to the game so its existing pause menu and clock remain authoritative.
   let isPaused = false;
@@ -340,6 +355,7 @@ export function createWebControls({ input, canvas, renderer, quality, onPause = 
       if (action === 'reset') state.reset = true;
       if (action === 'view') state.viewPressed = true;
       if (action === 'skyfall' && enableSkyfall) onSkyfall();
+      if (action === 'chaos' && enableWorldEvents) onWorldSurge();
     };
     const up = () => {
       button.classList.remove('active');

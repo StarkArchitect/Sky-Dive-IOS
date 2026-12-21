@@ -317,10 +317,10 @@ export async function createWorld({ air, scene, say, turn }) {
   await turn();
   const sky = new THREE.Mesh(new THREE.SphereGeometry(3000, 48, 24), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, depthTest: false,
-    uniforms: { uNow: U.uNow, uSun: U.uSun, uZenith: { value: C('#2f79e6') }, uHorizon: { value: C('#b9e2ff') }, uCloud: { value: C('#fffaf0').multiplyScalar(1.45) }, uCloudMid: { value: C('#f6e4ee') }, uCloudShade: { value: C('#9fb4ea') } },
+    uniforms: { uNow: U.uNow, uSun: U.uSun, uStorm: { value: 0 }, uZenith: { value: C('#2f79e6') }, uHorizon: { value: C('#b9e2ff') }, uCloud: { value: C('#fffaf0').multiplyScalar(1.45) }, uCloudMid: { value: C('#f6e4ee') }, uCloudShade: { value: C('#9fb4ea') } },
     vertexShader: /* glsl */ `varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */ `
-      varying vec3 vDir; uniform float uNow; uniform vec3 uSun; uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uCloud; uniform vec3 uCloudMid; uniform vec3 uCloudShade;
+      varying vec3 vDir; uniform float uNow; uniform float uStorm; uniform vec3 uSun; uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uCloud; uniform vec3 uCloudMid; uniform vec3 uCloudShade;
       float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
       float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n2(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
@@ -345,8 +345,10 @@ export async function createWorld({ air, scene, say, turn }) {
           vec3 cc = mix(uCloudShade, uCloudMid, smoothstep(0.15, 0.5, light));
           cc = mix(cc, uCloud, smoothstep(0.5, 0.85, light));
           cc = mix(cc, uCloudShade * 0.9, under * 0.5);
+          cc = mix(cc, vec3(0.22, 0.28, 0.39), uStorm * 0.76);
           col = mix(col, cc, c * 0.96);
         }
+        col = mix(col, vec3(0.13, 0.17, 0.26), clamp(uStorm, 0.0, 1.0) * 0.68);
         gl_FragColor = vec4(col, 1.0);
       }`,
   }));
@@ -1239,6 +1241,8 @@ export async function createWorld({ air, scene, say, turn }) {
     start: { x: sx, z: sz, yaw: Math.atan2(WAY[1][0] - sx, WAY[1][1] - sz) },
     way: new THREE.CatmullRomCurve3(WAY.map(([x, z]) => V(x, 0, z))).getPoints(160).map((p) => [p.x, p.z]),
     fov: 62, far: 6000, sun: SUN,
+    /** Blends the sky into a storm front, 0 clear to 1 fully overcast. */
+    setWeather(value) { sky.material.uniforms.uStorm.value = Math.max(0, Math.min(1, Number(value) || 0)); },
     counts: { dabs: dabs.count, pieces: solids.count },
     /** Writes to what has been done to the ground: channel 0 burnt, 1 frozen, 2 wet, 3 overgrown; amount -1 to 1. */
     mark(x, z, radius, channel, amount) {
