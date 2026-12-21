@@ -1,8 +1,19 @@
 # Sky Dive Web — Small Magic sandbox
 
-**Current web release: v1.4.0** — build-checked before release
+**Current web release: v1.5.0** — build-checked before release
 
 Responsive browser port based on the MIT-licensed Small Magic v2.2.1 source. Target platforms: iOS, Android, Windows, macOS and desktop browsers with WebGL 2 support.
+
+## v1.5.0 update
+
+- Added an always-visible live FPS chip beside the game version. It measures rendered frames over a 500 ms elapsed-time window, while the Graphics panel continues to show frame time, render resolution and particle count.
+- Added the Living World event director for the sandbox: Thunderstorm, Wind Surge, Earthquake and Arcane Bloom.
+- Thunderstorms darken the sky, drive rain through the scene and call lightning down into the meadow, where it can scorch grass and ignite nearby trees.
+- Wind surges change the wind field, bend fire spread, shake nearby trees and push the player.
+- Earthquakes send expanding ground shock rings, shake the view and can loosen nearby building pieces.
+- Arcane Bloom restores burned grass, quenches nearby fire and adds overgrowth marks and floating motes.
+- Events occur at irregular intervals, avoid repeating the same event twice in a row, and can be paused with WORLD: ON/OFF or triggered immediately with CHAOS / J.
+- Added a weather tint control to the sky; world events remain sandbox-only.
 
 ## v1.4.0 update
 
@@ -51,9 +62,13 @@ Responsive browser port based on the MIT-licensed Small Magic v2.2.1 source. Tar
 
 ## Controls
 
-**Desktop:** WASD to move, mouse to look, left-click to cast, 1–9 or the mouse wheel to change spells, Space to jump, Shift to dash, K to summon Rift Skyfall, R to restore the meadow, V to change view, P to pause.
+**Desktop:** WASD to move, mouse to look, left-click to cast, 1–9 or the mouse wheel to change spells, Space to jump, Shift to dash, K to summon Rift Skyfall, J to trigger a random world event, R to restore the meadow, V to change view, P to pause.
 
-**Touch:** left virtual joystick to steer, hold FORWARD to move ahead, and hold SPRINT to run faster. Forward and Sprint can be held with separate fingers while steering. Drag the right side of the screen to look, and use CAST / JUMP / DASH / SPELL / RESTORE. Tap **RIFT** to summon the meteor storm. The top toolbar includes Pause, a Graphics & Performance panel, fullscreen, and control visibility. The quality panel reports live FPS, frame time, render resolution and active particles; Auto can lower or gradually restore resolution based on sustained frame pacing.
+**Touch:** left virtual joystick to steer, hold FORWARD to move ahead, and hold SPRINT to run faster. Forward and Sprint can be held with separate fingers while steering. Drag the right side of the screen to look, and use CAST / JUMP / DASH / SPELL / RESTORE. Tap **RIFT** to summon the meteor storm or **CHAOS** to trigger a random world event. Use the top **WORLD: ON/OFF** button to enable or pause automatic world events. The top toolbar includes Pause, a Graphics & Performance panel, fullscreen, and control visibility. The quality panel reports live FPS, frame time, render resolution and active particles; Auto can lower or gradually restore resolution based on sustained frame pacing.
+
+**FPS display:** live FPS is now shown in a small badge beside the version number at the top of the screen. The Graphics & Performance panel also shows FPS and frame time.
+
+**Living World:** random weather and hazard events occur in the sandbox every 24–46 seconds after the calm interval. The same event will not repeat immediately. Use **WORLD: ON/OFF** to pause/resume automatic events, or **J** on desktop / **CHAOS** on touch to trigger one now.
 
 **Rift Skyfall:** use K on desktop or the RIFT touch button in the sandbox. A sky portal opens, nine marked meteor strikes rain down, then a Titan meteor hits the centre. Watch the ground warning rings and keep moving. Regular impacts scorch the meadow and kindle trees; the final impact can smash nearby buildings. The rift recharges after use. Time rewind is locked while the event is active.
 
