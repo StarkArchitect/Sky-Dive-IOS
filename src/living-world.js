@@ -32,8 +32,7 @@ export function createLivingWorld({ world, air, fire, fx, ruin, scene, walker, o
   const lightningBolts = [];
   const rings = [];
   const bloomPatches = [];
-  const temp = new THREE.Vector3();
-  const rnd = (r = 1) => (Math.random() - 0.5) * 2 * r;
+    const rnd = (r = 1) => (Math.random() - 0.5) * 2 * r;
 
   const setWeather = value => {
     weatherMix = clamp(value, 0, 1);
@@ -167,7 +166,8 @@ export function createLivingWorld({ world, air, fire, fx, ruin, scene, walker, o
     duration = type === 'storm' ? 18 : type === 'wind' ? 11 : type === 'quake' ? 8.5 : 13;
     if (type === 'storm') {
       lightningIn = 1.8 + Math.random() * 1.6;
-      windX = Math.cos(Math.random() * TAU); windZ = Math.sin(Math.atan2(windX, Math.sqrt(Math.max(0, 1 - windX * windX))) + 1.1);
+      const windAngle = Math.random() * TAU;
+      windX = Math.cos(windAngle); windZ = Math.sin(windAngle);
       onNotify(EVENT_COPY.storm);
       onSound(walker.feet, 0.55, 'storm-start');
     } else if (type === 'wind') {
