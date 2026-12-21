@@ -184,7 +184,7 @@ export function createSkyfall({ world, fire, fx, ruin, scene, walker, onNotify =
       for (const strike of eventStrikes) strike.marker = makeMarker(strike);
       active = true;
       cooldown = SKYFALL_COOLDOWN;
-      onNotify('RIFT OPENED! Twelve meteor impacts are incoming. Keep moving!');
+      onNotify('RIFT OPENED! Nine meteors are inbound. Keep moving!');
       onSound(new THREE.Vector3(centre.x, ground + 32, centre.z), false, true);
       return true;
     },
@@ -203,14 +203,14 @@ export function createSkyfall({ world, fire, fx, ruin, scene, walker, onNotify =
 
       for (const strike of eventStrikes) {
         const warningAt = strike.launchAt - 1.15;
-        if (elapsed >= warningAt && !strike.meteor) {
+        if (!strike.done && elapsed >= warningAt && !strike.meteor) {
           strike.marker.visible = true;
           const warning = clamp((elapsed - warningAt) / 1.15, 0, 1);
           const pulse = 0.84 + Math.sin(elapsed * 13 + strike.x) * 0.11;
           strike.marker.material.opacity = 0.2 + warning * 0.74;
           strike.marker.scale.setScalar((strike.final ? 2.9 : 1) * pulse);
         }
-        if (!strike.meteor && elapsed >= strike.launchAt) {
+        if (!strike.done && !strike.meteor && elapsed >= strike.launchAt) {
           removeMarker(strike);
           launch(strike);
           if (strike.final) onNotify('TITAN METEOR! FINAL IMPACT — DODGE THE CENTRE!');
