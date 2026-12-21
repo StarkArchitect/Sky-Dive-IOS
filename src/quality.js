@@ -182,7 +182,7 @@ export function createQualityManager({ renderer, onResize = () => {}, disabled =
         }
       }
     }
-    statsElapsed += measured;
+    statsElapsed += frameMs;
     statsFrames++;
     if (statsElapsed >= 500) {
       currentFps = estimateFps(statsFrames, statsElapsed);
