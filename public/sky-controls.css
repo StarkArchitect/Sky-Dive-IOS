@@ -554,3 +554,7 @@
   .sky-fps-badge small { font-size: 6px; }
   #sky-web-controls .sky-chaos { min-width: 44px; padding: 0 4px; font-size: 7px; }
 }
+
+@media (max-width:560px) {
+  .sky-touch .actions > div:last-child small { display: none; }
+}
