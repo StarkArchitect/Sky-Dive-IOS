@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.0 — Living World and always-visible FPS
+
+- Added a persistent FPS chip beside the version badge; FPS is calculated from actual rendered frame count over a measured 500 ms window.
+- Added four irregular sandbox events: Thunderstorm, Wind Surge, Earthquake and Arcane Bloom.
+- Added dark storm skies, rain, jagged lightning, fire ignition, wind-driven fire spread, tree shake, player knockback, quake shock rings, mild structure damage and meadow regrowth.
+- Added WORLD: ON/OFF automatic event control and CHAOS / J manual event trigger.
+- Added event scheduling tests to prevent immediate repeats and keep automatic intervals within the defined range.
+- Added tests for measured FPS calculation and integration checks for the live overlay and world event hooks.
+- Bumped web release and PWA cache to v1.5.0.
+
+
 ## 1.4.0 — Rift Skyfall world event
 
 - Added a summonable meteor storm to the sandbox: a sky rift opens, nine marked meteors fall, then a Titan meteor strikes the centre.
