@@ -2,6 +2,12 @@
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const roundScale = value => Math.round(value * 100) / 100;
 
+/** Measure rendered frames over a real elapsed-time window, not from the smoothed frame-time estimate. */
+export function estimateFps(frameCount, elapsedMs) {
+  if (!Number.isFinite(frameCount) || !Number.isFinite(elapsedMs) || frameCount <= 0 || elapsedMs <= 0) return 0;
+  return Math.max(1, Math.min(240, Math.round(frameCount * 1000 / elapsedMs)));
+}
+
 export function deviceProfile({
   dpr = 1,
   deviceMemory = 4,
@@ -56,7 +62,7 @@ export function createQualityManager({ renderer, onResize = () => {}, disabled =
   let ratio = disabled ? 1 : profile.autoCap;
   let effects = 1;
   let averageMs = 16.7;
-  let slowMs = 0, fastMs = 0, statsElapsed = 0, lastChange = -Infinity;
+  let slowMs = 0, fastMs = 0, statsElapsed = 0, statsFrames = 0, currentFps = 0, lastChange = -Infinity;
   let frames = 0, listener = () => {}, changeListener = () => {};
   let status = 'Starting adaptive quality';
   const persist = () => {
@@ -92,7 +98,7 @@ export function createQualityManager({ renderer, onResize = () => {}, disabled =
   const getStats = () => ({
     mode,
     label: mode === 'custom' ? 'CUSTOM' : PRESETS[mode].label,
-    fps: Math.max(1, Math.min(240, Math.round(1000 / Math.max(1, averageMs)))),
+    fps: currentFps,
     frameMs: averageMs,
     pixelRatio: ratio,
     scalePercent: Math.round(ratio * 100),
@@ -153,8 +159,8 @@ export function createQualityManager({ renderer, onResize = () => {}, disabled =
   if (!disabled) persist();
 
   const sample = (frameMs, particleCount = 0) => {
-    if (disabled || !Number.isFinite(frameMs) || frameMs <= 0 || frameMs > 100) return;
-    const measured = clamp(frameMs, 5, 100);
+    if (disabled || !Number.isFinite(frameMs) || frameMs <= 0 || frameMs > 1000) return;
+    const measured = clamp(frameMs, 1, 250);
     averageMs += (measured - averageMs) * 0.075;
     frames = Math.max(0, Math.round(particleCount));
     if (mode === 'auto') {
@@ -177,7 +183,13 @@ export function createQualityManager({ renderer, onResize = () => {}, disabled =
       }
     }
     statsElapsed += measured;
-    if (statsElapsed >= 450) { statsElapsed = 0; notify(); }
+    statsFrames++;
+    if (statsElapsed >= 500) {
+      currentFps = estimateFps(statsFrames, statsElapsed);
+      statsElapsed = 0;
+      statsFrames = 0;
+      notify();
+    }
   };
 
   return {
